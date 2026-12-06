@@ -1,0 +1,21 @@
+# ============================================================================
+# RIMAY — Fase 1: Backend API + BD + Motor NLU Determinista
+# Compatible con Python 3.11 (Windows 10/11 64 bits)
+# ============================================================================
+
+# Servidor Web y API
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+
+# Base de Datos (Abstracción ORM compatible con MySQL 8 y futuro SQLite/SQLCipher)
+SQLAlchemy==2.0.36
+PyMySQL==1.1.1
+cryptography==44.0.0  # Requerido por PyMySQL para autenticación caching_sha2_password de MySQL 8
+
+# Motor NLU Determinista (< 20 MB en RAM, sin LLM pesado)
+numpy==1.26.4
+scikit-learn==1.5.2

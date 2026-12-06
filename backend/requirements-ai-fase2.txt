@@ -1,0 +1,35 @@
+# ============================================================================
+# RIMAY — Fase 2: Motores ASR y TTS Offline en CPU (Windows 10/11 64-bit)
+# Optimizado para PC de 16 GB de RAM (sin CUDA/GPU pesada)
+# ============================================================================
+# PASO 1: Instalar PyTorch versión CPU (ligero ~180 MB en vez de 2.5 GB CUDA):
+#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu --cache-dir D:\Rimay\.pip_cache
+#
+# PASO 2: Instalar este archivo usando caché en D: para cuidar el espacio de C:
+#   pip install -r backend/requirements-ai-fase2.txt --cache-dir D:\Rimay\.pip_cache
+# ============================================================================
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Motor PyTorch versión exclusiva CPU (~180 MB, evita descargar CUDA)
+torch==2.5.1+cpu
+
+# ASR Quechua Huaylla Wanka (facebook/mms-1b-all con adaptador 'qvw')
+# y TTS Quechua Huaylla Wanka (facebook/mms-tts-qvw)
+transformers==4.47.1
+accelerate==1.2.1
+safetensors==0.4.5
+soundfile==0.12.1
+
+# ASR Español cuantizado int8 en CPU
+faster-whisper==1.1.0
+
+# TTS Español 100% nativo Windows SAPI5 (0 MB extra de modelos)
+pyttsx3==2.98
+pywin32==308; sys_platform == 'win32'
+
+# Binario estático de respaldo de ffmpeg si no está aún en el PATH de Windows
+imageio-ffmpeg==0.5.1
+
+# Monitoreo ligero de consumo real de RAM (MB) para evidenciar Lazy Loading
+psutil==6.1.1

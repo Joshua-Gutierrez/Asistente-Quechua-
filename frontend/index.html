@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rimay — Orientación Administrativa Bilingüe | C.S. Chilca</title>
+  <link rel="stylesheet" href="/kiosco-static/styles.css?v=2.1" />
+</head>
+<body class="rimay-kiosk">
+  <div class="kiosk-frame" id="kioskFrame">
+
+    <!-- ==================== CABECERA LIMPIA CON CAMBIO DE IDIOMA ACCESIBLE ==================== -->
+    <header class="kiosk-topbar">
+      <div class="topbar-identity">
+        <div class="health-cross-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="8" fill="#0F6B4A" />
+            <path d="M15 8h6v7h7v6h-7v7h-6v-7H8v-6h7V8z" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <div class="identity-text">
+          <span class="identity-title">Rimay · C.S. Chilca</span>
+          <span class="identity-module" id="btnAdminUnlock" title="Módulo de orientación">Módulo A1</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Selector de idioma rápido en cabecera (visible en cuanto hay sesión activa) -->
+        <div class="lang-Segment hidden" id="headerLangSwitch" role="group" aria-label="Cambiar idioma">
+          <button type="button" class="btn-top-lang" id="btnTopEs" data-lang="es">
+            Español
+          </button>
+          <button type="button" class="btn-top-lang" id="btnTopQvw" data-lang="qvw">
+            Quechua Wanka
+          </button>
+        </div>
+
+        <button type="button" class="btn-top-scale" id="btnTextoGrande" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 19L10 5l6 14M6.2 14h7.6M17 12h5M19.5 9.5v5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="lblTextoGrande">Letra más grande</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== ÁREA CENTRAL: 1 SOLA TAREA POR PANTALLA ==================== -->
+    <main class="kiosk-stage" id="kioskStage">
+
+      <!-- PANTALLA 1: INICIO Y ELECCIÓN PROMINENTE DE IDIOMA (2 BOTONES GRANDES) -->
+      <section class="kiosk-view active" id="viewInicio" aria-labelledby="headingInicio">
+        <div class="view-header">
+          <h1 class="view-title" id="headingInicio">
+            ¡Bienvenido! Toca tu idioma para empezar
+          </h1>
+          <p class="view-lead">
+            Allinllachu — Rimayniykita akllay qallarinapaq
+          </p>
+        </div>
+
+        <div class="choice-two-grid">
+          <button type="button" class="card-lang card-lang-es" id="btnInicioEs">
+            <span class="card-lang-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
+                <path d="M7 10a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H16l-7 6v-6H11a4 4 0 0 1-4-4V10z" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/>
+                <path d="M14 14h12M14 19h8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="card-lang-name">Español</span>
+            <span class="card-lang-sub">Atención en castellano</span>
+          </button>
+
+          <button type="button" class="card-lang card-lang-qvw" id="btnInicioQvw">
+            <svg class="wanka-weave-accent" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+              <path d="M32 0h64v64L32 0z" fill="#781B15"/>
+              <path d="M52 0l44 44M68 0l28 28" stroke="#FDE68A" stroke-width="2" opacity="0.55"/>
+            </svg>
+            <span class="card-lang-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
+                <path d="M16 5h8v5h5v5h5v8h-5v5h-5v5h-8v-5h-5v-5H6v-8h5v-5h5V5z" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+                <circle cx="20" cy="19" r="4" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span class="card-lang-name">Quechua Wanka</span>
+            <span class="card-lang-sub">Wanka simichaw yanapay</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 2: AVISO BREVE DE PRIVACIDAD EN LISTA VISUAL + MODO DE CONSULTA (2 BOTONES) -->
+      <section class="kiosk-view" id="viewConsentimiento" aria-labelledby="headingConsent">
+        <div class="view-header">
+          <h2 class="view-title" id="headingConsent">
+            ¿Cómo prefieres hacer tu consulta?
+          </h2>
+        </div>
+
+        <!-- Prohibido texto plano: aviso legal estructurado en 2 pasos escaneables -->
+        <ol class="step-cards-list compact-steps" id="consentStepsList"></ol>
+
+        <div class="choice-two-grid">
+          <button type="button" class="btn-action-primary" id="btnElegirVoz">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="11" y="4" width="10" height="15" rx="5"/>
+              <path d="M6 15a10 10 0 0 0 20 0M16 25v4M11 29h10" stroke-linecap="round"/>
+            </svg>
+            <span id="lblBtnHablar">Hablar con micrófono</span>
+          </button>
+
+          <button type="button" class="btn-action-secondary" id="btnElegirTactil">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="5" y="6" width="22" height="20" rx="3"/>
+              <path d="M10 12h12M10 17h12M10 22h7" stroke-linecap="round"/>
+            </svg>
+            <span id="lblBtnTocar">Tocar opciones en pantalla</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 3A: ESCUCHA DE VOZ (1 PROTAGONISTA + SALIDA A TEMAS TÁCTILES) -->
+      <section class="kiosk-view" id="viewVoz" aria-labelledby="headingVoz">
+        <div class="view-header">
+          <h2 class="view-title" id="headingVoz">
+            Toca el botón verde y di tu consulta
+          </h2>
+        </div>
+
+        <div class="voice-center-box">
+          <button type="button" class="btn-mic-giant" id="btnCapturarVoz" aria-live="polite">
+            <svg viewBox="0 0 48 48" width="54" height="54" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true">
+              <rect x="17" y="6" width="14" height="22" rx="7"/>
+              <path d="M10 23a14 14 0 0 0 28 0M24 37v6M16 43h16" stroke-linecap="round"/>
+            </svg>
+            <span class="mic-btn-caption" id="lblEstadoBotonMic">Toca para hablar</span>
+          </button>
+
+          <p class="voice-feedback-banner" id="lblEstadoGrabacion">
+            Puedes preguntar por citas, horarios, ubicaciones, documentos o SIS
+          </p>
+        </div>
+
+        <div class="single-secondary-row">
+          <button type="button" class="btn-action-secondary" id="btnCambiarATemas">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <rect x="4" y="5" width="20" height="18" rx="3"/>
+              <path d="M9 11h10M9 16h7" stroke-linecap="round"/>
+            </svg>
+            <span id="lblVerTemas">Prefiero tocar los 5 temas en pantalla</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 3B: LAS 5 CATEGORÍAS PERMITIDAS (EXACTAMENTE 5 BOTONES GRANDES) -->
+      <section class="kiosk-view" id="viewCategorias" aria-labelledby="headingCategorias">
+        <div class="view-header">
+          <h2 class="view-title" id="headingCategorias">
+            Toca el tema que necesitas consultar
+          </h2>
+        </div>
+
+        <div class="five-categories-grid" id="gridCincoCategorias">
+          <button type="button" class="btn-topic-card" data-category="citas">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <rect x="4" y="6" width="24" height="22" rx="3"/>
+              <path d="M4 12h24M10 3v5M22 3v5M11 19l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="topic-label" data-label-key="citas">Sacar citas</span>
+          </button>
+
+          <button type="button" class="btn-topic-card" data-category="horarios">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <circle cx="16" cy="16" r="12"/>
+              <path d="M16 9v7l5 3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="topic-label" data-label-key="horarios">Ver horarios</span>
+          </button>
+
+          <button type="button" class="btn-topic-card" data-category="ubicaciones">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M16 28s10-8 10-15a10 10 0 1 0-20 0c0 7 10 15 10 15z" stroke-linejoin="round"/>
+              <circle cx="16" cy="13" r="3.5"/>
+            </svg>
+            <span class="topic-label" data-label-key="ubicaciones">Ubicaciones</span>
+          </button>
+
+          <button type="button" class="btn-topic-card" data-category="documentos">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M8 4h11l6 6v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke-linejoin="round"/>
+              <path d="M19 4v6h6M10 16h11M10 21h8" stroke-linecap="round"/>
+            </svg>
+            <span class="topic-label" data-label-key="documentos">Documentos</span>
+          </button>
+
+          <button type="button" class="btn-topic-card" data-category="sis">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M16 4l11 4v8c0 7-4.8 11.5-11 13-6.2-1.5-11-6-11-13V8l11-4z" stroke-linejoin="round"/>
+              <path d="M12 16l3 3 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="topic-label" data-label-key="sis">Seguro SIS</span>
+          </button>
+        </div>
+
+        <div class="single-secondary-row" id="rowIrAVozDesdeTemas">
+          <button type="button" class="btn-action-secondary" id="btnIrAVoz">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <rect x="10" y="3" width="8" height="13" rx="4"/>
+              <path d="M6 13a8 8 0 0 0 16 0M14 21v4" stroke-linecap="round"/>
+            </svg>
+            <span id="lblIrAVoz">Usar micrófono para preguntar</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 3C: PREGUNTAS DEL TEMA ELEGIDO (MÁX. 2 OPCIONES GRANDES + ATRÁS) -->
+      <section class="kiosk-view" id="viewSubtemas" aria-labelledby="headingSubtemas">
+        <div class="view-header">
+          <h2 class="view-title" id="headingSubtemas">
+            Elige tu pregunta
+          </h2>
+        </div>
+
+        <div class="subtopics-stack" id="contenedorSubtemas"></div>
+
+        <div class="single-secondary-row">
+          <button type="button" class="btn-action-secondary" id="btnVolverATemas">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M17 6l-8 8 8 8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="lblAtrasTemas">Atrás a los 5 temas</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 4: RESPUESTA PASO A PASO (PATRÓN OBLIGATORIO <ol> NUMERADO + AUDIO) -->
+      <section class="kiosk-view" id="viewRespuesta" aria-labelledby="headingRespuesta">
+        <div class="view-header">
+          <h2 class="view-title" id="headingRespuesta">
+            Sigue estos pasos
+          </h2>
+        </div>
+
+        <!-- Lista visual estructurada obligatoria (máximo 3 a 4 pasos con insignia 1, 2, 3) -->
+        <ol class="step-cards-list" id="answerStepsList"></ol>
+
+        <!-- Controles grandes de voz: Repetir audio y Hablar más lento -->
+        <div class="voice-playback-bar">
+          <button type="button" class="btn-voice-control primary" id="btnRepetirAudio">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path d="M5 14a9 9 0 1 1 2.6 6.4M5 21v-6h6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="lblRepetirAudio">Repetir audio</span>
+          </button>
+
+          <button type="button" class="btn-voice-control" id="btnHablarLento" aria-pressed="false">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path d="M5 10v8h5l6 5V5l-6 5H5z" stroke-linejoin="round"/>
+              <path d="M21 10a5 5 0 0 1 0 8" stroke-linecap="round"/>
+            </svg>
+            <span id="lblHablarLento">Hablar más lento</span>
+          </button>
+
+          <audio id="kioskAudioEl" preload="auto"></audio>
+        </div>
+
+        <!-- Acciones siguientes claras (2 botones grandes) -->
+        <div class="choice-two-grid compact-bottom-grid">
+          <button type="button" class="btn-action-secondary" id="btnNuevaConsulta">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <circle cx="13" cy="13" r="8"/>
+              <path d="M19 19l5 5" stroke-linecap="round"/>
+            </svg>
+            <span id="lblOtraConsulta">Hacer otra consulta</span>
+          </button>
+
+          <button type="button" class="btn-action-primary" id="btnIrACalificar">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+              <path d="M6 14l6 6L23 8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="lblTerminarAtencion">Terminar atención</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 5: DERIVACIÓN A PERSONA / FACILITADOR EN PASOS CLAROS -->
+      <section class="kiosk-view" id="viewFacilitador" aria-labelledby="headingFacilitador">
+        <div class="view-header">
+          <h2 class="view-title" id="headingFacilitador">
+            Un orientador te atenderá en persona
+          </h2>
+        </div>
+
+        <ol class="step-cards-list" id="facilitatorStepsList"></ol>
+
+        <div class="single-secondary-row">
+          <button type="button" class="btn-action-primary" id="btnVerTemasDesdeFacilitador">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="4" y="5" width="20" height="18" rx="3"/>
+              <path d="M9 11h10M9 16h7" stroke-linecap="round"/>
+            </svg>
+            <span id="lblVerTemasFacilitador">Ver los 5 temas en pantalla</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 6: ENCUESTA FINAL BIT (1 = SÍ / 0 = NO) -->
+      <section class="kiosk-view" id="viewEncuesta" aria-labelledby="headingEncuesta">
+        <div class="view-header">
+          <h2 class="view-title" id="headingEncuesta">
+            ¿Te ayudó la orientación de Rimay?
+          </h2>
+          <p class="view-lead" id="subEncuesta">
+            ¿Rimaypa yanapaynin allinchu karqan?
+          </p>
+        </div>
+
+        <div class="choice-two-grid">
+          <button type="button" class="btn-vote btn-vote-yes" id="btnVotoSi">
+            <svg viewBox="0 0 36 36" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+              <circle cx="18" cy="18" r="14"/>
+              <path d="M11 18l5 5 9-9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="vote-title" id="lblVotoSi">Sí me ayudó</span>
+          </button>
+
+          <button type="button" class="btn-vote btn-vote-no" id="btnVotoNo">
+            <svg viewBox="0 0 36 36" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+              <circle cx="18" cy="18" r="14"/>
+              <path d="M13 13l10 10M23 13L13 23" stroke-linecap="round"/>
+            </svg>
+            <span class="vote-title" id="lblVotoNo">No me ayudó</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 7: DESPEDIDA CLARA -->
+      <section class="kiosk-view" id="viewDespedida" aria-labelledby="headingDespedida">
+        <div class="farewell-box">
+          <div class="farewell-badge" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="#FFFFFF" stroke-width="4">
+              <path d="M10 25l10 10 18-20" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="view-title" id="headingDespedida">¡Muchas gracias! / ¡Sulpayki!</h2>
+          <p class="view-lead" id="lblDespedidaResumen">
+            Que tengas una buena atención en el Centro de Salud de Chilca.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== RED DE SEGURIDAD HUMANA SIEMPRE VISIBLE ABAJO ==================== -->
+    <footer class="kiosk-safety-footer hidden" id="safetyFooter">
+      <button type="button" class="btn-safety-home" id="btnVolverInicio">
+        <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path d="M4 13L14 4l10 9M7 11v12h14V11" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="lblVolverInicio">Volver al inicio</span>
+      </button>
+
+      <button type="button" class="btn-safety-human" id="btnPedirAyudaPersona">
+        <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <circle cx="14" cy="9" r="4.5"/>
+          <path d="M6 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke-linecap="round"/>
+        </svg>
+        <span id="lblPedirAyuda">Pedir ayuda a una persona</span>
+      </button>
+    </footer>
+
+    <!-- ==================== INDICADOR DE PROCESAMIENTO ACCESIBLE ==================== -->
+    <div class="busy-backdrop hidden" id="busyBackdrop" role="status" aria-live="assertive">
+      <div class="busy-dialog">
+        <div class="busy-spinner" aria-hidden="true"></div>
+        <p class="busy-title" id="lblBusyTitulo">Buscando tu orientación...</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/kiosco-static/app.js?v=2.1"></script>
+</body>
+</html>

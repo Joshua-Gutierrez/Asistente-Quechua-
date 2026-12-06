@@ -1,0 +1,32 @@
+# Entornos virtuales de Python
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Variables de entorno reales
+.env
+
+# Caché de modelos locales HuggingFace / Whisper y pip en Disco D:
+models_cache/
+.pip_cache/
+.tmp/
+*.bin
+*.safetensors
+*.pt
+*.onnx
+
+# Base de datos local futura (SQLite / SQLCipher)
+*.db
+*.sqlite3
+
+#NOTA LEGAL (Ley N.° 29733): Rimay NUNCA escribe audios de usuarios en disco.
+# Solo se permiten audios institucionales pregrabados de FAQs en data/audios_faq/
+data/audios_faq/*.tmp
+
+# Logs e IDE
+.vscode/
+.idea/
+*.log
