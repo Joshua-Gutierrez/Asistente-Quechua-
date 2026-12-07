@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rimay — Kiosco Bilingüe Autocontenido | C.S. Chilca</title>
+  <style>
+/* ==========================================================================
+   Rimay — Design Tokens (WCAG AAA >= 7:1, Ergonomía Táctil 64px–80px)
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --ink-primary: #0f172a;
+  --ink-secondary: #1e293b;
+  --border-neutral: #cbd5e1;
+  --border-strong: #64748b;
+
+  --health-green: #0f6b4a;
+  --health-green-active: #094d35;
+  --health-green-tint: #e6f4ee;
+
+  --wanka-crimson: #99261e;
+  --wanka-crimson-active: #741a14;
+
+  --human-amber-bg: #fffbeb;
+  --human-amber-border: #b45309;
+  --human-amber-ink: #78350f;
+
+  --recording-red: #b91c1c;
+
+  --radius-card: 16px;
+  --radius-btn: 14px;
+  --scale-factor: 1;
+}
+
+body.large-text-mode {
+  --scale-factor: 1.1;
+}
+
+/* ==========================================================================
+   Rimay — Layout Principal 100dvh (Cero recortes en laptop, tablet y tótem)
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body.rimay-kiosk {
+  width: 100%;
+  height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: calc(16px * var(--scale-factor));
+  line-height: 1.38;
+  user-select: none;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Marco fijo a la altura exacta de pantalla: topbar + stage flexible + footer siempre visible */
+.kiosk-frame {
+  width: 100%;
+  max-width: 1040px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-canvas);
+}
+
+/* ==================== CABECERA ==================== */
+.kiosk-topbar {
+  flex-shrink: 0;
+  background-color: var(--bg-surface);
+  border-bottom: 2px solid var(--border-neutral);
+  padding: 10px clamp(16px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.topbar-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.health-cross-mark {
+  flex-shrink: 0;
+  display: flex;
+}
+
+.identity-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.identity-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.15;
+}
+
+.identity-module {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lang-segment {
+  display: flex;
+  gap: 10px;
+}
+
+/* ==================== ESCENARIO CENTRAL ADAPTATIVO ==================== */
+.kiosk-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(14px, 2.2vh, 32px) clamp(18px, 4vw, 48px);
+}
+
+.kiosk-view {
+  display: none;
+  flex-direction: column;
+  gap: clamp(14px, 2vh, 26px);
+  width: 100%;
+  max-width: 880px;
+  margin: auto;
+}
+
+.kiosk-view.active {
+  display: flex;
+}
+
+.view-header {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.view-title {
+  font-size: clamp(1.65rem, 2.8vw, 2.05rem); /* 26.4px – 32.8px */
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.18;
+  max-width: 34ch;
+}
+
+.view-lead {
+  font-size: clamp(1.2rem, 2vw, 1.35rem);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+/* ==================== BARRA INFERIOR DE SALIDAS SEGURAS (NUNCA RECORTADA) ==================== */
+.kiosk-safety-footer {
+  flex-shrink: 0;
+  background-color: var(--bg-surface);
+  border-top: 2px solid var(--border-neutral);
+  padding: 10px clamp(16px, 3vw, 32px);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .kiosk-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .topbar-controls,
+  .lang-segment {
+    width: 100%;
+  }
+
+  .lang-segment > button,
+  .btn-top-scale {
+    flex: 1;
+  }
+
+  .kiosk-safety-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Rimay — Componentes Táctiles Accesibles (diseno-accesible-rimay)
+   Mínimo 64px–80px de alto, gap >= 16px, texto >= 20px en controles y listas
+   ========================================================================== */
+
+.btn-top-lang,
+.btn-top-scale {
+  min-height: 54px;
+  padding: 8px 18px;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 1.08rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-top-lang.active-es {
+  background-color: var(--health-green);
+  border-color: var(--health-green);
+  color: #ffffff;
+}
+
+.btn-top-lang.active-qvw {
+  background-color: var(--wanka-crimson);
+  border-color: var(--wanka-crimson);
+  color: #ffffff;
+}
+
+.btn-top-scale[aria-pressed="true"] {
+  background-color: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: #ffffff;
+}
+
+.btn-top-lang:active,
+.btn-top-scale:active {
+  transform: scale(0.97);
+}
+
+/* ==================== GRILLAS Y BOTONES PRINCIPALES ==================== */
+.choice-two-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.card-lang {
+  position: relative;
+  overflow: hidden;
+  min-height: 156px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  border: 3px solid transparent;
+  color: #ffffff;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-lang-es {
+  background-color: var(--health-green);
+}
+
+.card-lang-es:active {
+  background-color: var(--health-green-active);
+  transform: scale(0.98);
+}
+
+.card-lang-qvw {
+  background-color: var(--wanka-crimson);
+}
+
+.card-lang-qvw:active {
+  background-color: var(--wanka-crimson-active);
+  transform: scale(0.98);
+}
+
+.wanka-weave-accent {
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.card-lang-icon {
+  display: inline-flex;
+  z-index: 1;
+}
+
+.card-lang-name {
+  font-size: clamp(1.5rem, 2.6vw, 1.8rem);
+  font-weight: 800;
+  z-index: 1;
+}
+
+.card-lang-sub {
+  font-size: 1.25rem;
+  font-weight: 600;
+  opacity: 0.96;
+  z-index: 1;
+}
+
+.btn-action-primary,
+.btn-action-secondary {
+  min-height: 68px;
+  padding: 14px 20px;
+  border-radius: var(--radius-btn);
+  font-size: 1.25rem; /* 20px */
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.btn-action-primary {
+  background-color: var(--health-green);
+  border: 2px solid var(--health-green);
+  color: #ffffff;
+}
+
+.btn-action-primary:active {
+  background-color: var(--health-green-active);
+  transform: scale(0.98);
+}
+
+.btn-action-secondary {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.btn-action-secondary:active {
+  background-color: #e2e8f0;
+  border-color: var(--ink-primary);
+  transform: scale(0.98);
+}
+
+.single-secondary-row {
+  display: flex;
+}
+
+.single-secondary-row > button {
+  width: 100%;
+}
+
+/* ==================== LISTA VISUAL DE PASOS NUMERADOS (<ol>) ==================== */
+.step-cards-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-card-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-neutral);
+  border-radius: var(--radius-card);
+  padding: 14px 18px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.step-card-item.is-speaking-step {
+  border-color: var(--health-green);
+  background-color: var(--health-green-tint);
+}
+
+/* Layout de Respuesta: pasos a la izquierda + documento visual sincronizado a la derecha */
+.answer-visual-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.answer-visual-layout.has-doc-visual {
+  grid-template-columns: 1.55fr 1fr;
+}
+
+.doc-visual-stage {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--health-green);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  min-height: 190px;
+}
+
+.doc-visual-kicker {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--health-green-active);
+  background-color: var(--health-green-tint);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.doc-visual-svg-slot svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.doc-visual-caption {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.step-number-badge {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  background-color: var(--health-green);
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.step-card-title {
+  font-size: 1.28rem; /* 20.5px */
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.24;
+}
+
+.step-card-detail {
+  font-size: 1.22rem; /* 19.5px–20px */
+  font-weight: 500;
+  color: var(--ink-secondary);
+  line-height: 1.36;
+  max-width: 64ch;
+}
+
+.data-chip {
+  display: inline-block;
+  background-color: var(--health-green-tint);
+  color: var(--health-green-active);
+  border: 1px solid #99d5be;
+  border-radius: 6px;
+  padding: 0 7px;
+  font-weight: 800;
+}
+
+/* Caja de texto accesible para resultados del TUPA DIRESA Junín */
+.tupa-doc-box {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tupa-doc-badge {
+  align-self: flex-start;
+  background-color: var(--health-green-tint);
+  color: var(--health-green-active);
+  border: 1px solid #99d5be;
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.tupa-doc-textbox {
+  background-color: var(--bg-canvas);
+  border: 2px solid var(--border-neutral);
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 1.22rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.44;
+  white-space: pre-line;
+}
+
+/* ==================== VOZ PRINCIPAL Y MICRÓFONO EN RESPUESTA ==================== */
+.voice-center-box {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-neutral);
+  border-radius: var(--radius-card);
+  padding: clamp(22px, 3.6vh, 36px) 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.btn-mic-giant {
+  width: 172px;
+  height: 172px;
+  border-radius: 999px;
+  border: 4px solid #b7e4cf;
+  background-color: var(--health-green);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+}
+
+.btn-mic-giant:active {
+  background-color: var(--health-green-active);
+  transform: scale(0.96);
+}
+
+.btn-mic-giant.is-listening,
+.btn-mic-inline.is-listening {
+  background-color: var(--recording-red);
+  border-color: #fecaca;
+  color: #ffffff;
+  animation: listeningRing 1.2s ease-in-out infinite;
+}
+
+@keyframes listeningRing {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(185, 28, 28, 0);
+  }
+}
+
+.mic-btn-caption {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.voice-feedback-banner {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  max-width: 48ch;
+}
+
+.voice-feedback-banner.listening-active {
+  color: var(--recording-red);
+}
+
+/* Grilla compacta de 4 controles en pantalla de Respuesta (Audio + Micrófono + Terminar) */
+.answer-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.btn-voice-control {
+  min-height: 66px;
+  padding: 12px 18px;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--health-green);
+  background-color: var(--bg-surface);
+  color: var(--health-green);
+  font-size: 1.22rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-voice-control.primary {
+  background-color: var(--health-green);
+  color: #ffffff;
+}
+
+.btn-voice-control[aria-pressed="true"] {
+  background-color: var(--human-amber-bg);
+  border-color: var(--human-amber-border);
+  color: var(--human-amber-ink);
+}
+
+.btn-voice-control:active {
+  transform: scale(0.98);
+}
+
+.btn-mic-inline {
+  min-height: 66px;
+  padding: 12px 18px;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--health-green);
+  background-color: var(--health-green);
+  color: #ffffff;
+  font-size: 1.22rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-mic-inline:active {
+  background-color: var(--health-green-active);
+  transform: scale(0.98);
+}
+
+/* ==================== LAS 5 CATEGORÍAS Y SUBTEMAS ==================== */
+.five-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.btn-topic-card {
+  min-height: 78px;
+  padding: 16px 22px;
+  border-radius: var(--radius-card);
+  border: 2px solid var(--border-neutral);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+
+.btn-topic-card svg {
+  color: var(--health-green);
+  flex-shrink: 0;
+}
+
+.btn-topic-card:nth-child(5) {
+  grid-column: 1 / -1;
+}
+
+.btn-topic-card:active {
+  background-color: var(--health-green-tint);
+  border-color: var(--health-green);
+  transform: scale(0.98);
+}
+
+.topic-label {
+  font-size: 1.32rem;
+  font-weight: 800;
+}
+
+.subtopics-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.btn-subtopic-item {
+  min-height: 74px;
+  padding: 16px 22px;
+  border-radius: var(--radius-card);
+  border: 2px solid var(--border-neutral);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 1.26rem;
+  font-weight: 700;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.btn-subtopic-item:active {
+  background-color: var(--health-green-tint);
+  border-color: var(--health-green);
+  transform: scale(0.98);
+}
+
+/* ==================== ENCUESTA BIT Y DESPEDIDA ==================== */
+.btn-vote {
+  min-height: 120px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  border: 3px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-vote-yes {
+  background-color: var(--health-green);
+  color: #ffffff;
+}
+
+.btn-vote-no {
+  background-color: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.vote-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.farewell-box {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-neutral);
+  border-radius: var(--radius-card);
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.farewell-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background-color: var(--health-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==================== BOTONES DE SEGURIDAD INFERIOR ==================== */
+.btn-safety-home,
+.btn-safety-human {
+  min-height: 64px;
+  padding: 12px 18px;
+  border-radius: var(--radius-btn);
+  font-size: 1.22rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-safety-home {
+  background-color: var(--bg-canvas);
+  border: 2px solid var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.btn-safety-home:active {
+  background-color: #e2e8f0;
+  transform: scale(0.98);
+}
+
+.btn-safety-human {
+  background-color: var(--human-amber-bg);
+  border: 2px solid var(--human-amber-border);
+  color: var(--human-amber-ink);
+}
+
+.btn-safety-human:active {
+  background-color: #fde68a;
+  transform: scale(0.98);
+}
+
+/* ==================== ESTADO OCUPADO ==================== */
+.busy-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+}
+
+.busy-dialog {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-card);
+  padding: 28px 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.busy-spinner {
+  width: 48px;
+  height: 48px;
+  border: 5px solid #cbd5e1;
+  border-top-color: var(--health-green);
+  border-radius: 999px;
+  animation: spinLoader 0.9s linear infinite;
+}
+
+@keyframes spinLoader {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.busy-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-mic-giant.is-listening,
+  .btn-mic-inline.is-listening,
+  .busy-spinner {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .choice-two-grid,
+  .five-categories-grid,
+  .answer-controls-grid,
+  .answer-visual-layout.has-doc-visual {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-topic-card:nth-child(5) {
+    grid-column: auto;
+  }
+}
+
+  </style>
+</head>
+<body class="rimay-kiosk">
+<div class="kiosk-frame" id="kioskFrame">
+
+    <!-- ==================== CABECERA LIMPIA ==================== -->
+    <header class="kiosk-topbar">
+      <div class="topbar-identity">
+        <div class="health-cross-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="8" fill="#0F6B4A" />
+            <path d="M15 8h6v7h7v6h-7v7h-6v-7H8v-6h7V8z" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <div class="identity-text">
+          <span class="identity-title">Rimay · C.S. Chilca</span>
+          <span class="identity-module" id="btnAdminUnlock" title="Módulo de orientación">Módulo A1</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="lang-segment hidden" id="headerLangSwitch" role="group" aria-label="Cambiar idioma">
+          <button type="button" class="btn-top-lang" id="btnTopEs" data-lang="es">Español</button>
+          <button type="button" class="btn-top-lang" id="btnTopQvw" data-lang="qvw">Quechua Wanka</button>
+        </div>
+
+        <button type="button" class="btn-top-scale" id="btnTextoGrande" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 19L10 5l6 14M6.2 14h7.6M17 12h5M19.5 9.5v5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="lblTextoGrande">Letra más grande</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== ESCENARIO CENTRAL ADAPTATIVO ==================== -->
+    <main class="kiosk-stage" id="kioskStage">
+
+      <!-- PANTALLA 1: ELECCIÓN DE IDIOMA -->
+      <section class="kiosk-view active" id="viewInicio" aria-labelledby="headingInicio">
+        <div class="view-header">
+          <h1 class="view-title" id="headingInicio">¡Bienvenido! Toca tu idioma para empezar</h1>
+          <p class="view-lead">Allinllachu — Rimayniykita akllay qallarinapaq</p>
+        </div>
+
+        <div class="choice-two-grid">
+          <button type="button" class="card-lang card-lang-es" id="btnInicioEs">
+            <span class="card-lang-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+                <path d="M7 10a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H16l-7 6v-6H11a4 4 0 0 1-4-4V10z" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/>
+                <path d="M14 14h12M14 19h8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="card-lang-name">Español</span>
+            <span class="card-lang-sub">Atención en castellano</span>
+          </button>
+
+          <button type="button" class="card-lang card-lang-qvw" id="btnInicioQvw">
+            <svg class="wanka-weave-accent" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+              <path d="M32 0h64v64L32 0z" fill="#781B15"/>
+              <path d="M52 0l44 44M68 0l28 28" stroke="#FDE68A" stroke-width="2" opacity="0.55"/>
+            </svg>
+            <span class="card-lang-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+                <path d="M16 5h8v5h5v5h5v8h-5v5h-5v5h-8v-5h-5v-5H6v-8h5v-5h5V5z" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+                <circle cx="20" cy="19" r="4" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span class="card-lang-name">Quechua Wanka</span>
+            <span class="card-lang-sub">Wanka simichaw yanapay</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 2: PRIVACIDAD EN PASOS + MODO DE CONSULTA -->
+      <section class="kiosk-view" id="viewConsentimiento" aria-labelledby="headingConsent">
+        <div class="view-header">
+          <h2 class="view-title" id="headingConsent">¿Cómo prefieres hacer tu consulta?</h2>
+        </div>
+
+        <ol class="step-cards-list" id="consentStepsList"></ol>
+
+        <div class="choice-two-grid">
+          <button type="button" class="btn-action-primary" id="btnElegirVoz">
+            <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="11" y="4" width="10" height="15" rx="5"/>
+              <path d="M6 15a10 10 0 0 0 20 0M16 25v4M11 29h10" stroke-linecap="round"/>
+            </svg>
+            <span id="lblBtnHablar">Hablar con micrófono</span>
+          </button>
+
+          <button type="button" class="btn-action-secondary" id="btnElegirTactil">
+            <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="5" y="6" width="22" height="20" rx="3"/>
+              <path d="M10 12h12M10 17h12M10 22h7" stroke-linecap="round"/>
+            </svg>
+            <span id="lblBtnTocar">Tocar opciones en pantalla</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 3A: ESCUCHA DE VOZ -->
+      <section class="kiosk-view" id="viewVoz" aria-labelledby="headingVoz">
+        <div class="view-header">
+          <h2 class="view-title" id="headingVoz">Toca el botón verde y di tu consulta</h2>
+        </div>
+
+        <div class="voice-center-box">
+          <button type="button" class="btn-mic-giant" id="btnCapturarVoz" aria-live="polite">
+            <svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true">
+              <rect x="17" y="6" width="14" height="22" rx="7"/>
+              <path d="M10 23a14 14 0 0 0 28 0M24 37v6M16 43h16" stroke-linecap="round"/>
+            </svg>
+            <span class="mic-btn-caption" id="lblEstadoBotonMic">Toca para hablar</span>
+          </button>
+
+          <p class="voice-feedback-banner" id="lblEstadoGrabacion">
+            Pregunta por citas, horarios, ubicaciones, documentos o SIS
+          </p>
+        </div>
+
+        <div class="single-secondary-row">
+          <button type="button" class="btn-action-secondary" id="btnCambiarATemas">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <rect x="4" y="5" width="20" height="18" rx="3"/>
+              <path d="M9 11h10M9 16h7" stroke-linecap="round"/>
+            </svg>
+            <span id="lblVerTemas">Ver los 5 temas en pantalla</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 3B: LAS 5 CATEGORÍAS -->
+      <section class="kiosk-view" id="viewCategorias" aria-labelledby="headingCategorias">
+        <div class="view-header">
+          <h2 class="view-title" id="headingCategorias">Toca el tema de tu consulta</h2>
+        </div>
+
+        <div class="five-categories-grid" id="gridCincoCategorias">
+          <button type="button" class="btn-topic-card" data-category="citas">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <rect x="4" y="6" width="24" height="22" rx="3"/>
+              <path d="M4 12h24M10 3v5M22 3v5M11 19l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="topic-label" data-label-key="citas">Sacar citas</span>
+          </button>
+
+          <button type="button" class="btn-topic-card" data-category="horarios">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <circle cx="16" cy="16" r="12"/>
+              <path d="M16 9v7l5 3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="topic-label" data-label-key="horarios">Ver horarios</span>
+          </button>
+
+          <button type="button" class="btn-topic-card" data-category="ubicaciones">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M16 28s10-8 10-15a10 10 0 1 0-20 0c0 7 10 15 10 15z" stroke-linejoin="round"/>
+              <circle cx="16" cy="13" r="3.5"/>
+            </svg>
+            <span class="topic-label" data-label-key="ubicaciones">Ubicaciones</span>
+          </button>
+
+          <button type="button" class="btn-topic-card" data-category="documentos">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M8 4h11l6 6v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke-linejoin="round"/>
+              <path d="M19 4v6h6M10 16h11M10 21h8" stroke-linecap="round"/>
+            </svg>
+            <span class="topic-label" data-label-key="documentos">Documentos</span>
+          </button>
+
+          <button type="button" class="btn-topic-card" data-category="sis">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M16 4l11 4v8c0 7-4.8 11.5-11 13-6.2-1.5-11-6-11-13V8l11-4z" stroke-linejoin="round"/>
+              <path d="M12 16l3 3 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="topic-label" data-label-key="sis">Seguro SIS</span>
+          </button>
+        </div>
+
+        <div class="single-secondary-row">
+          <button type="button" class="btn-action-secondary" id="btnIrAVoz">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <rect x="10" y="3" width="8" height="13" rx="4"/>
+              <path d="M6 13a8 8 0 0 0 16 0M14 21v4" stroke-linecap="round"/>
+            </svg>
+            <span id="lblIrAVoz">Preguntar con micrófono</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 3C: SUBTEMAS PAGINADOS (3 POR PANTALLA) -->
+      <section class="kiosk-view" id="viewSubtemas" aria-labelledby="headingSubtemas">
+        <div class="view-header">
+          <h2 class="view-title" id="headingSubtemas">Toca la pregunta que buscas</h2>
+        </div>
+
+        <div class="subtopics-stack" id="contenedorSubtemas"></div>
+
+        <div class="single-secondary-row">
+          <button type="button" class="btn-action-secondary" id="btnVolverATemas">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M17 6l-8 8 8 8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="lblAtrasTemas">Atrás a los 5 temas</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 4: RESPUESTA + AUDIO + MICRÓFONO DIRECTO EN MISMA VENTANA -->
+      <section class="kiosk-view" id="viewRespuesta" aria-labelledby="headingRespuesta">
+        <div class="view-header">
+          <h2 class="view-title" id="headingRespuesta">Sigue estos pasos</h2>
+        </div>
+
+        <div class="answer-visual-layout" id="answerVisualLayout">
+          <ol class="step-cards-list" id="answerStepsList"></ol>
+
+          <aside class="doc-visual-stage hidden" id="docVisualStage" aria-live="polite">
+            <span class="doc-visual-kicker" id="lblDocVisualKicker">Documento necesario</span>
+            <div class="doc-visual-svg-slot" id="docVisualSvgSlot"></div>
+            <p class="doc-visual-caption" id="docVisualCaption"></p>
+          </aside>
+        </div>
+
+        <div class="tupa-doc-box hidden" id="tupaDocumentBox">
+          <span class="tupa-doc-badge" id="lblTupaBadge">Información encontrada en el TUPA · DIRESA Junín</span>
+          <div class="tupa-doc-textbox" id="tupaDocText" role="region" aria-live="polite"></div>
+        </div>
+
+        <audio id="kioskAudioEl" preload="auto"></audio>
+
+        <!-- Grilla compacta de 4 controles: Repetir | Más lento | Micrófono ahí mismo | Terminar -->
+        <div class="answer-controls-grid">
+          <button type="button" class="btn-voice-control primary" id="btnRepetirAudio">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path d="M5 14a9 9 0 1 1 2.6 6.4M5 21v-6h6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="lblRepetirAudio">Repetir audio</span>
+          </button>
+
+          <button type="button" class="btn-voice-control" id="btnHablarLento" aria-pressed="false">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path d="M5 10v8h5l6 5V5l-6 5H5z" stroke-linejoin="round"/>
+              <path d="M21 10a5 5 0 0 1 0 8" stroke-linecap="round"/>
+            </svg>
+            <span id="lblHablarLento">Hablar más lento</span>
+          </button>
+
+          <button type="button" class="btn-mic-inline" id="btnMicEnRespuesta" aria-live="polite">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="10" y="3" width="8" height="13" rx="4"/>
+              <path d="M6 13a8 8 0 0 0 16 0M14 21v4" stroke-linecap="round"/>
+            </svg>
+            <span id="lblMicEnRespuesta">Preguntar con micrófono</span>
+          </button>
+
+          <button type="button" class="btn-action-secondary" id="btnIrACalificar">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+              <path d="M6 14l6 6L23 8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="lblTerminarAtencion">Terminar atención</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 5: FACILITADOR -->
+      <section class="kiosk-view" id="viewFacilitador" aria-labelledby="headingFacilitador">
+        <div class="view-header">
+          <h2 class="view-title" id="headingFacilitador">Un orientador te ayudará en persona</h2>
+        </div>
+
+        <ol class="step-cards-list" id="facilitatorStepsList"></ol>
+
+        <div class="single-secondary-row">
+          <button type="button" class="btn-action-primary" id="btnVerTemasDesdeFacilitador">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="4" y="5" width="20" height="18" rx="3"/>
+              <path d="M9 11h10M9 16h7" stroke-linecap="round"/>
+            </svg>
+            <span id="lblVerTemasFacilitador">Ver los 5 temas en pantalla</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 6: ENCUESTA FINAL BIT (1 / 0) -->
+      <section class="kiosk-view" id="viewEncuesta" aria-labelledby="headingEncuesta">
+        <div class="view-header">
+          <h2 class="view-title" id="headingEncuesta">¿Te ayudó la orientación de Rimay?</h2>
+          <p class="view-lead" id="subEncuesta">Toca una opción para finalizar</p>
+        </div>
+
+        <div class="choice-two-grid">
+          <button type="button" class="btn-vote btn-vote-yes" id="btnVotoSi">
+            <svg viewBox="0 0 36 36" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+              <circle cx="18" cy="18" r="14"/>
+              <path d="M11 18l5 5 9-9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="vote-title" id="lblVotoSi">Sí me ayudó</span>
+          </button>
+
+          <button type="button" class="btn-vote btn-vote-no" id="btnVotoNo">
+            <svg viewBox="0 0 36 36" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+              <circle cx="18" cy="18" r="14"/>
+              <path d="M13 13l10 10M23 13L13 23" stroke-linecap="round"/>
+            </svg>
+            <span class="vote-title" id="lblVotoNo">No me ayudó</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 7: DESPEDIDA -->
+      <section class="kiosk-view" id="viewDespedida" aria-labelledby="headingDespedida">
+        <div class="farewell-box">
+          <div class="farewell-badge" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#FFFFFF" stroke-width="4">
+              <path d="M10 25l10 10 18-20" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="view-title" id="headingDespedida">¡Muchas gracias! / ¡Sulpayki!</h2>
+          <p class="view-lead">Que tengas una buena atención en el Centro de Salud de Chilca.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== SALIDAS SEGURAS SIEMPRE VISIBLES ==================== -->
+    <footer class="kiosk-safety-footer hidden" id="safetyFooter">
+      <button type="button" class="btn-safety-home" id="btnVolverInicio">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path d="M4 13L14 4l10 9M7 11v12h14V11" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="lblVolverInicio">Volver al inicio</span>
+      </button>
+
+      <button type="button" class="btn-safety-human" id="btnPedirAyudaPersona">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <circle cx="14" cy="9" r="4.5"/>
+          <path d="M6 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke-linecap="round"/>
+        </svg>
+        <span id="lblPedirAyuda">Pedir ayuda a una persona</span>
+      </button>
+    </footer>
+
+    <!-- ==================== OVERLAY DE CARGA ==================== -->
+    <div class="busy-backdrop hidden" id="busyBackdrop" role="status" aria-live="assertive">
+      <div class="busy-dialog">
+        <div class="busy-spinner" aria-hidden="true"></div>
+        <p class="busy-title" id="lblBusyTitulo">Buscando tu orientación...</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ==================== DATOS EMBEBIDOS DEL PROYECTO ====================
+    const FAQS_OFFLINE = [{"codigo": "CITA_01", "categoria": "citas", "titulo_es": "Cómo sacar una cita médica en Admisión", "titulo_qvw": "Imanuytaq hampichikunapaq citata urquna (Pendiente de validación nativa)", "frases_ejemplo_es": ["como saco una cita", "quiero sacar cita medica", "como hago para atenderme con el doctor", "pasos para pedir cita en admision", "necesito separar una consulta medica", "donde pido cita para medicina general odontologia o obstetricia", "sacar turno para consulta"], "frases_ejemplo_qvw": ["imanuytaq citata urquu", "imanuytaq citata mañakuu", "hampikuqwan rikachikuyta munaa", "citata urquyta munaa", "maychawtaq citata qunman", "imanuytaq qillqachikuu hampichikunapaq", "cita mañakuy admisionchaw", "imaynatan citata ruwasaq postapi", "cita ruwanaypaq clinica de salud nisqapi", "citata hurquyta munani hampina wasipi", "doctorwan qhawachikuyta munani cita"], "respuesta_es": "Para sacar una cita en el Centro de Salud de Chilca: 1) Acérquese a la ventanilla de Admisión con su DNI físico. 2) Si tiene SIS activo, indíquelo al personal para verificar su cobertura gratuita; si no tiene SIS, pasará primero por Caja. 3) Reciba su ticket de turno y pase al área de Triaje antes de ingresar al consultorio.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Chilca hampina wasichaw citata urqunapaqqa: 1) DNI qillqaykita aparikur Admisión ventanillaman asuykuy. 2) SIS seguroyki kaptinqa willakuy mana qullqillapaq kananpaq; mana kaptinqa Cajaman riy. 3) Turno ticketniykita chaskikur Triaje ukuman yaykuy manaraq consultorioman yaykushpa.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "CITA_02", "categoria": "citas", "titulo_es": "Entrega de cupos del día y reprogramación de citas", "titulo_qvw": "Punchaw cupokuna chaskiy hinaspa cita tikray (Pendiente de validación nativa)", "frases_ejemplo_es": ["a que hora reparten los cupos para citas", "todavia hay cupos para hoy", "perdi mi cita como la reprogramo", "cambiar fecha de mi cita", "turnos de mañana y tarde para sacar cita", "desde que hora dan tickets de atencion"], "frases_ejemplo_qvw": ["ayka urataq cupokunata qunman", "kanan punchawpaq cupo kanchu", "citayta qunqaruu imanuytaq tikraa", "huk punchawpaq citata tikrayta munaa", "tutamanta cupo chaskiy", "ayka uramantataq ticketta qunman", "kunan punchawpaq cupokuna kashanchu", "imay horataq cupota qunku citapaq", "citayta chinkarachini reprogramayta munani"], "respuesta_es": "Los cupos de atención del día se entregan en Admisión por orden de llegada: para el turno mañana desde las 07:00 a. m. y para el turno tarde desde la 01:00 p. m. Si no pudo asistir a su cita programada, acérquese a Admisión con su DNI para reprogramarla según disponibilidad.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Kanan punchawpaq cupokunataqa Admisiónchaw chayamushqaykiman hina qunman: tutamanta turnopaqqa qanchis uramanta (07:00 a. m.), tardepaqñataq huk uramanta (01:00 p. m.). Citaykiman mana hamushpaqa, DNIykiwan Admisiónman asuykuy huk punchawpaq churananpaq.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "HOR_01", "categoria": "horarios", "titulo_es": "Horario general de atención de Admisión y Consultorios", "titulo_qvw": "Admisiónwan Consultoriokuna kicharay uran (Pendiente de validación nativa)", "frases_ejemplo_es": ["cual es el horario de atencion", "a que hora abren el centro de salud", "hasta que hora atienden los consultorios", "atienden los sabados o domingos", "horario de admision en la mañana y en la tarde", "a que hora cierran la posta de chilca"], "frases_ejemplo_qvw": ["ayka uramantataq kicharayan", "ayka urakama hampikuqkuna yanapakun", "ima urataq chilca hampina wasi kichakun", "sabado punchaw kicharayanchu", "ima urataq wichqakun consultorio", "tutamanta tardepas horario", "ima horariopitaq atiendinku postapi", "imay horataq kichanku centro de saludta", "hayka horakaman atiendinku consultoriopi"], "respuesta_es": "El horario de atención de Admisión y Consultorios Externos del Centro de Salud de Chilca es de lunes a sábado en dos turnos: turno mañana de 07:00 a. m. a 01:00 p. m. y turno tarde de 01:00 p. m. a 07:00 p. m.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Chilca hampina wasichaw Admisiónwan Consultoriokunaqa lunesmanta sabadokama ishkay turnochaw kicharayan: tutamanta 07:00 a. m. uramanta 01:00 p. m. urakama, tardepaqñataq 01:00 p. m. uramanta 07:00 p. m. urakama.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "HOR_02", "categoria": "horarios", "titulo_es": "Horarios de Laboratorio, Farmacia y Vacunación", "titulo_qvw": "Laboratorio, Farmacia hinaspa Vacunación urankuna (Pendiente de validación nativa)", "frases_ejemplo_es": ["a que hora sacan muestras en laboratorio", "horario de laboratorio para analisis", "hasta que hora atiende farmacia", "horario de vacunas y control de ninos cred", "a que hora entregan medicamentos en farmacia", "recepcion de muestras de sangre u orina horario"], "frases_ejemplo_qvw": ["ayka urataq laboratoriochaw muestrata chaskinkuna", "farmacia ima urakama kicharayan", "wamrakunapaq vacuna ima urataq kan", "ayka urataq hampi rantina kichakun", "laboratorio uran tutamanta", "ima urataq hampita qunman farmaciachaw", "imay horataq laboratorioman rina analisispaq", "farmacia horario medicinakuna chaskinapaq", "wawakunapaq vacunacion horario"], "respuesta_es": "En el Centro de Salud de Chilca: 1) Toma de muestras en Laboratorio: lunes a sábado de 07:00 a. m. a 09:30 a. m. (con orden médica). 2) Vacunación y CRED: lunes a sábado de 07:30 a. m. a 12:30 p. m. y de 01:30 p. m. a 06:30 p. m. 3) Farmacia atiende durante todo el horario de consultorios presentando su receta sellada.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Chilca hampina wasichawqa: 1) Laboratorio muestrakuna chaskiy: lunesmanta sabadokama 07:00 a. m. uramanta 09:30 a. m. urakama. 2) Wamrakuna Vacunaciónwan CRED: 07:30 a. m. – 12:30 p. m. hinaspa 01:30 p. m. – 06:30 p. m. 3) Farmaciaqa consultorio urankunachaw kicharayan sellashqa recetaykiwan.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "UBI_01", "categoria": "ubicaciones", "titulo_es": "Ubicación de Admisión, Caja y Oficina del SIS", "titulo_qvw": "Maychawtaq Admisión, Caja hinaspa SIS oficina kayan (Pendiente de validación nativa)", "frases_ejemplo_es": ["donde queda admision", "en que parte esta caja para pagar", "donde esta la oficina del sis unidad de seguros", "por donde entro a admision", "ubicacion de ventanilla de seguros sis", "donde me registro al entrar"], "frases_ejemplo_qvw": ["maychawtaq admision kayan", "maychawtaq caja paganapaq", "maytataq rii sis oficinaman", "sis ventanilla maychawtaq", "maylawchawtaq qillqachikuna ventanilla", "admision maypitaq kayan", "maypitaq admision kashan postapi", "maypitaq sis oficina tarikun", "caja paganapaq maypitaq kashan"], "respuesta_es": "Al ingresar por la puerta principal del Centro de Salud de Chilca (primer piso): las ventanillas de Admisión y Archivo están frente al hall principal de ingreso; Caja se ubica al costado de Admisión, y la Unidad de Seguros (SIS) está señalizada en el primer nivel junto al área administrativa.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Chilca hampina wasipa hatun punkunmanta yaykushpayki (ñawpaq pisochaw): Admisión ventanillakunaqa yaykuna chawpichawmi kayan; Cajaqa Admisión waqtanchawmi kayan, SIS Seguro oficinañataq ñawpaq pisochaw señalashqa kayan.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "UBI_02", "categoria": "ubicaciones", "titulo_es": "Ubicación de Triaje, Consultorios, Farmacia y Laboratorio", "titulo_qvw": "Maychawtaq Triaje, Consultoriokuna, Farmacia hinaspa Laboratorio kayan (Pendiente de validación nativa)", "frases_ejemplo_es": ["donde queda triaje", "donde esta farmacia para recoger medicinas", "en que piso esta laboratorio", "donde quedan los consultorios de medicina odontologia obstetricia", "ubicacion de servicios higienicos banos", "por donde voy a vacunacion"], "frases_ejemplo_qvw": ["maychawtaq triaje kayan", "maychawtaq farmacia hampita chaskinapaq", "maylawchawtaq laboratorio kayan", "consultoriokuna maychawtaq kayan", "maytataq rii vacunacionman", "baño maychawtaq kayan", "maypitaq farmacia kashan", "maypitaq laboratorio tarikun", "triaje consultoriokuna maypitaq kashan"], "respuesta_es": "Dentro del establecimiento: 1) Triaje y Farmacia se encuentran en el primer piso, pasando el hall de Admisión. 2) Los consultorios externos están numerados y señalizados por especialidad en los pasadizos de atención; verifique el número de consultorio en su ticket o consulte al personal orientador en puerta.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Hampina wasi ukuchawqa: 1) Triajewan Farmaciaqa ñawpaq pisochawmi kayan, Admisiónta pasaykur. 2) Consultoriokunaqa pasadizokunachaw yupayniyuq señalashqam kayan; ticketniykichaw yupayta qaway icha punkuchaw yanapaqta tapukuy.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "DOC_01", "categoria": "documentos", "titulo_es": "Documentos obligatorios para atenderse en consulta", "titulo_qvw": "Ima qillqakunatataq apamuna hampichikunapaq (Pendiente de validación nativa)", "frases_ejemplo_es": ["que documentos necesito para atenderme", "que debo traer para sacar cita", "puedo atenderme solo con mi dni", "requisitos para consulta de ninos o gestantes", "necesito traer copia de dni o carnet", "que papeles piden en admision"], "frases_ejemplo_qvw": ["ima qillqakunatataq apamuna", "imaatataq mañakun admisionchaw", "dniyllawan hampichikuyta atinichu", "wamrapaq ima qillqatataq apamuna", "ima papeltataq munankuna citapaq", "requisitos hampichikunapaq", "ima documentokunatataq necesitasaq cita mañakunaypaq", "ima documentokunatan necesitasaq clinica de salud nisqapi cita ruwanaypaq", "ima documentokunata apamunay postapi citata hurqunaypaq", "ima requisitokunatataq mañanku citapaq", "dni documentokuna citapaq"], "respuesta_es": "Para atenderse en el Centro de Salud de Chilca debe presentar obligatoriamente su DNI físico vigente (o Carné de Extranjería). Si la atención es para un niño o niña, traiga el DNI del menor, el DNI del padre/madre o apoderado y su tarjeta de control CRED/vacunas. Si viene referido de otro puesto de salud, traiga su hoja de referencia.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Chilca hampina wasichaw rikachikunapaqqa DNI qillqaykitam apamunayki. Wamrapaq kaptinqa, wamrapa DNInta, tayta/mamapa DNInta hinaspa CRED/vacuna carnetninta apamuy. Huk postamanta kachamushuptikiqa hoja de referencia qillqata apamuy.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "DOC_02", "categoria": "documentos", "titulo_es": "Requisitos para abrir Historia Clínica por primera vez", "titulo_qvw": "Mushuq Historia Clínicata kichanapaq mañakuykuna (Pendiente de validación nativa)", "frases_ejemplo_es": ["soy paciente nuevo que necesito para abrir historia clinica", "primera vez que me atiendo en chilca requisitos", "como abro mi historia clinica en el centro de salud", "documentos para inscribirme en la posta de chilca", "que piden para crear carpeta o historia nueva", "vivo en chilca quiero registrarme por primera vez"], "frases_ejemplo_qvw": ["mushuqmi kaa imanuytaq historia clinicata kichaa", "ñawpaq kutim hamuu ima qillqatataq apamuu", "chilcachaw tiyaa qillqachikuyta munaa", "historia clinica mushuq requisitos", "imanuytaq carpeta mushuqta rurachikuna", "primera vez rikachikunapaq qillqakuna", "musuq pacientem kani imaynatan historia clinicata kichasaq", "ima documentokunatan necesitasaq historia clinica ruwanaypaq"], "respuesta_es": "Si se atiende por primera vez en el Centro de Salud de Chilca, acérquese a Admisión con: 1) DNI original vigente (y copia simple si dispone de ella). 2) Un recibo reciente de agua o luz que acredite domicilio en la jurisdicción de Chilca. 3) Formato de vinculación al SIS si ya cuenta con seguro activo.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Ñawpaq kutita Chilca hampina wasiman hamushpaqa Admisiónman apamuy: 1) DNI originalniykita. 2) Yaku icha luz recibota Chilca distritochaw tiyashqaykita rikuchinapaq. 3) SIS seguroyki kaptinqa chayta willakuy.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "DOC_03", "categoria": "documentos", "titulo_es": "Certificado de Salud (requisitos, costo y plazo)", "titulo_qvw": "Certificado de Salud mañakuy (Pendiente de validación nativa)", "frases_ejemplo_es": ["como saco un certificado de salud", "requisitos para certificado de salud", "cuanto cuesta el certificado de salud", "necesito certificado medico de buena salud para trabajo o estudio", "en cuantos dias entregan el certificado de salud"], "frases_ejemplo_qvw": ["imanuytaq certificado de saludta urquu", "certificado de salud mañakuykuna", "ayka qullqitaq certificado de saludpaq", "allin kayniymanta certificado munaa"], "respuesta_es": "Para tramitar el Certificado de Salud (TUPA N.° 49): 1) Presente una solicitud según modelo del titular o representante legal en Trámite Documentario. 2) Adjunte la boleta de depósito o pago por derecho de trámite de S/. 25.97. 3) El plazo de entrega es de hasta 05 días hábiles.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Certificado de Saludta urqunapaqqa (TUPA 49): 1) Trámite Documentariochaw solicitudta churay. 2) S/. 25.97 qullqi pagashqayki boletata churay. 3) Pichqa (05) punchaw ukuchawmi qushunki.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "DOC_04", "categoria": "documentos", "titulo_es": "Constancia de Atención (requisitos, costo y plazo)", "titulo_qvw": "Constancia de Atención mañakuy (Pendiente de validación nativa)", "frases_ejemplo_es": ["como pido una constancia de atencion", "constancia de haberme atendido en el centro de salud", "cuanto cuesta la constancia de atencion", "justificante o constancia de atencion medica"], "frases_ejemplo_qvw": ["imanuytaq constancia de atencionta urquu", "hampichikushqaymanta constanciata munaa", "ayka qullqitaq constancia de atencionpaq"], "respuesta_es": "Para solicitar una Constancia de Atención (TUPA N.° 50): 1) Presente una solicitud según modelo del titular o representante legal en Trámite Documentario. 2) Adjunte la boleta de pago por derecho de trámite de S/. 16.53. 3) Se resuelve en un plazo de 02 días hábiles.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Constancia de Atenciónta mañakunapaqqa (TUPA 50): 1) Trámite Documentariochaw solicitudta churay. 2) S/. 16.53 qullqi pagashqayki boletata apamuy. 3) Ishkay (02) punchaw ukuchawmi lluqsin.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "DOC_05", "categoria": "documentos", "titulo_es": "Copia de Historia Clínica o Epicrisis", "titulo_qvw": "Historia Clínica copia icha Epicrisis mañakuy (Pendiente de validación nativa)", "frases_ejemplo_es": ["como pido copia de mi historia clinica", "necesito una copia de mi epicrisis", "cuanto cuesta pedir copia de historia clinica", "requisitos para copia de historia clinica"], "frases_ejemplo_qvw": ["imanuytaq historia clinicaypa copiantam urquu", "epicrisis copiatam munaa", "historia clinica copia ayka qullqitaq"], "respuesta_es": "Para solicitar Copia de Historia Clínica o Epicrisis (TUPA N.° 51): 1) Presente una solicitud según modelo del titular o representante legal en Trámite Documentario. 2) Adjunte la boleta de pago por derecho de trámite de S/. 10.98. 3) El plazo máximo de atención es de 03 días hábiles.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Historia Clínica copiaman icha Epicrisisman mañakunapaqqa (TUPA 51): 1) Trámite Documentariochaw solicitudta churay. 2) S/. 10.98 qullqi pagashqayki boletata apamuy. 3) Kimsa (03) punchaw ukuchawmi qushunki.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "DOC_06", "categoria": "documentos", "titulo_es": "Certificado de Discapacidad (trámite gratuito)", "titulo_qvw": "Certificado de Discapacidad mana qullqillapaq (Pendiente de validación nativa)", "frases_ejemplo_es": ["como tramito el certificado de discapacidad", "cuanto cuesta el certificado de discapacidad", "requisitos para certificado de discapacidad", "donde pido certificado de discapacidad"], "frases_ejemplo_qvw": ["imanuytaq certificado de discapacidadta urquu", "certificado de discapacidad qullqiyuqchu", "discapacidad certificadopaq requisitos"], "respuesta_es": "Para tramitar el Certificado de Discapacidad (TUPA N.° 53): 1) El trámite es totalmente gratuito. 2) Presente su solicitud según modelo del titular o representante legal en Trámite Documentario. 3) El plazo de resolución es de 15 días hábiles.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Certificado de Discapacidadta mañakunapaqqa (TUPA 53): 1) Kay trámiteqa mana qullqillapaqmi (gratuito). 2) Trámite Documentariochaw solicitudta churay. 3) Chunka pichqayuq (15) punchaw ukuchawmi qushunki.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "DOC_07", "categoria": "documentos", "titulo_es": "Certificado de Salud Mental o Informe Psicológico", "titulo_qvw": "Salud Mental certificado icha Informe Psicológico (Pendiente de validación nativa)", "frases_ejemplo_es": ["como saco un certificado de salud mental", "requisitos para informe psicologico", "cuanto cuesta el certificado de salud mental o informe psicologico", "necesito certificado psicologico"], "frases_ejemplo_qvw": ["imanuytaq certificado de salud mentalta urquu", "informe psicologico mañakuy", "salud mental certificado ayka qullqitaq"], "respuesta_es": "Para tramitar Certificado de Salud Mental (TUPA N.° 54) o Informe Psicológico (TUPA N.° 55): 1) Presente solicitud según modelo del titular o representante legal en Trámite Documentario. 2) Adjunte boleta de pago: S/. 26.04 para Certificado de Salud Mental (05 días hábiles) o S/. 26.08 para Informe Psicológico (02 días hábiles).", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Salud Mental certificadopaq (TUPA 54) icha Informe Psicológicopaq (TUPA 55): 1) Trámite Documentariochaw solicitudta churay. 2) Boleta de pagota apamuy: S/. 26.04 Salud Mentalpaq (05 punchaw) icha S/. 26.08 Informe Psicológicopaq (02 punchaw).", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "DOC_08", "categoria": "documentos", "titulo_es": "Informe Médico, Psicosomático u Odontológico", "titulo_qvw": "Informe Médico, Psicosomático icha Odontológico (Pendiente de validación nativa)", "frases_ejemplo_es": ["como solicito un informe medico", "requisitos para informe psicosomatico u odontologico", "cuanto cuesta el informe medico", "donde pido informe odontologico"], "frases_ejemplo_qvw": ["imanuytaq informe medicota urquu", "informe odontologico mañakuy", "informe psicosomatico ayka qullqitaq"], "respuesta_es": "Para solicitar un Informe Médico, Psicosomático, Psicológico u Odontológico (TUPA N.° 52): 1) Presente su solicitud según modelo del titular o representante legal en Trámite Documentario. 2) Adjunte boleta de pago por derecho de trámite de S/. 25.05. 3) Se atiende en un plazo de 03 días hábiles.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Informe Médico, Psicosomático icha Odontológicota mañakunapaqqa (TUPA 52): 1) Trámite Documentariochaw solicitudta churay. 2) S/. 25.05 qullqi pagashqayki boletata apamuy. 3) Kimsa (03) punchaw ukuchawmi qushunki.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "SIS_01", "categoria": "sis", "titulo_es": "Requisitos e información general para afiliarse al SIS", "titulo_qvw": "SIS seguroman qillqachikunapaq willakuy (Pendiente de validación nativa)", "frases_ejemplo_es": ["como me afilio al sis", "quiero inscribirme en el seguro integral de salud sis", "requisitos para tener sis gratuito", "no tengo seguro como saco el sis", "donde afilian al sis en chilca", "quienes pueden tener sis para todos"], "frases_ejemplo_qvw": ["imanuytaq sisman qillqachikuu", "sis segurota munaa", "mana seguroyuqmi kaa imanuytaq sista urquu", "sis gratuito mañakuykuna", "maychawtaq sisman yaykuchinkuna", "sis afiliacion chilcachaw", "imaynatan seguro sisman afiliakusaq", "ima requisitokunatan necesitasaq sis segurota hurqunaypaq"], "respuesta_es": "Para afiliarse al Seguro Integral de Salud (SIS Gratuito o SIS Para Todos) se requiere: 1) Contar con DNI o Carné de Extranjería vigente. 2) No tener otro seguro de salud activo (como EsSalud). Este kiosco brinda solo información orientativa: acérquese con su DNI a la Unidad de Seguros (SIS) en el primer piso del Centro de Salud de Chilca o use la app oficial 'SIS: Asegúrate e Infórmate'.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] SIS seguroman (SIS Gratuito icha SIS Para Todos) qillqachikunapaqqa: 1) DNIyki allin kananmi. 2) Mana huk seguroyki (EsSalud hina) kananmi. Kay kioscoqa willakuyllatam qushunki: DNIykiwan ñawpaq pisochaw SIS Unidad de Seguros oficinaman asuykuy.", "estado_validacion_qvw": "pendiente_validacion_nativa"}, {"codigo": "SIS_02", "categoria": "sis", "titulo_es": "Cambio de domicilio o SIS observado / inactivo", "titulo_qvw": "SIS tikray icha SIS mana puriq kaptin (Pendiente de validación nativa)", "frases_ejemplo_es": ["mi sis sale en otro distrito como lo paso a chilca", "cambiar establecimiento de mi sis a chilca", "mi sis figura cancelado suspendido u observado", "como saber si mi sis esta activo", "actualizacion de domicilio en el sis", "me mude a chilca y mi sis esta en otro lugar"], "frases_ejemplo_qvw": ["sisniy huk llaqtachawmi kayan imanuytaq chilcaman tikraa", "sisniy allinchu manachu imanuytaq yachaa", "sisniy wichqashqa kayan", "chilcamanmi hamurquu sisniyta tikrayta munaa", "sis domicilio tikray", "maychawtaq qawachikuu sisniy puriyashqanta", "sis seguroy huk distritopim kashan imaynatan chilcaman tikrasaq", "imaynatan yachasaq sisniy activo kashan icha manachu"], "respuesta_es": "Si usted vive ahora en Chilca pero su SIS figura en otro establecimiento, o aparece suspendido/observado, acérquese a la Unidad de Seguros (SIS) en el primer piso con su DNI vigente y un recibo de agua o luz de su domicilio actual para gestionar la actualización de adscripción.", "respuesta_qvw": "[PENDIENTE DE VALIDACIÓN NATIVA] Kanan Chilcachaw tiyaptiki SISniyki huk llaqtachaw kaptinqa, icha harkashqa kaptinqa, ñawpaq pisochaw SIS Unidad de Seguros oficinaman DNIykiwan hinaspa yaku/luz reciboykiwan asuykuy Chilca hampina wasiman tikrachinapaq.", "estado_validacion_qvw": "pendiente_validacion_nativa"}];
+    const TUPA_TEXTO_COMPLETO = "TEXTO ÚNICO DE PROCEDIMIENTOS ADMINISTRATIVOS (TUPA) — DIRESA JUNÍN Y ÓRGANOS DESCONCENTRADOS (AÑO 2014, UIT S/. 3,800)\n\n[OFICINA EJECUTIVA DE GESTIÓN Y DESARROLLO DE RECURSOS HUMANOS]\n01. Registro de Título Profesional de la Salud de las Universidades de la Región:\n- Requisitos: Ficha de inscripción; Título original certificado por Secretaría General de la Universidad o ANR / revalidación si es extranjero; 1 foto tamaño carné a color fondo blanco; copia de DNI vigente o carné de extranjería; boleta de pago. (Enfermeras de escuela: título certificado y título de escuela; Especialista: título de especialista certificado y reconocido por Colegio).\n- Costo: S/. 16.10 (0.42% UIT). Plazo: 2 días hábiles. Inicio: Registro de Títulos y Certificación de firmas.\n\n[OFICINA EJECUTIVA DE ADMINISTRACIÓN]\n02. Recurso de apelación en proceso de selección:\n- Requisitos: Solicitud al Comité Especial u Oficina de Administración; identificación del impugnante; domicilio procesal electrónico; petitorio claro; fundamentos de hecho y derecho; pruebas instrumentales; garantía; firma; copias para la otra parte; autorización de abogado en licitaciones/concursos públicos.\n- Costo: Gratuito. Plazo: 12 días hábiles (10 en Subasta Inversa; 15 si requiere info adicional). Inicio: Trámite Documentario DIRESA.\n03. Expedición de copias certificadas:\n- Requisitos: Solicitud al Director Regional DIRESA Junín; copia simple de DNI o RUC; recibo de pago.\n- Costo: S/. 0.10 por hoja A-4, S/. 0.20 por hoja A-3. Plazo: 5 días hábiles. Inicio: Trámite Documentario DIRESA.\n04. Acceso a la Información Pública:\n- Requisitos: Solicitud con nombres, DNI y domicilio (menores sin DNI), pedido concreto, teléfono/correo opcional, firma o huella, dependencia. Pago por reproducción tras liquidación.\n- Costo: Copia simple S/. 0.10, Diskette S/. 1.00, CD S/. 1.50, plano/mapa S/. 4.00. Plazo: 7 días hábiles. Inicio: Trámite Documentario DIRESA.\n\n[DIRECCIÓN EJECUTIVA DE SALUD DE LAS PERSONAS]\n05. Registro de establecimiento de salud y/o servicio médico de apoyo:\n- Requisitos: Solicitud DDJJ al Director General DIRESA; ficha RENAES y DDJJ software RENAES; relación de equipamiento; nómina de profesionales con colegiatura y habilitación; licencia municipal; croquis de ubicación; recibo de pago.\n- Costo: S/. 320.72. Plazo: 15 días hábiles. Inicio: Trámite Documentario DIRESA.\n06. Categorización de Establecimientos de Salud Sin Internamiento (consultorios, policlínicos, centros especializados):\n- Requisitos: Solicitud al Director General DIRESA indicando código único RENAES.\n- Costo: S/. 540.09. Plazo: 30 días hábiles. Inicio: Trámite Documentario DIRESA.\n07. Categorización de Establecimientos de Salud Con Internamiento (hospitales, clínicas, centros con camas):\n- Requisitos: Solicitud al Director General DIRESA indicando código único RENAES.\n- Costo: S/. 791.76. Plazo: 30 días hábiles. Inicio: Trámite Documentario DIRESA.\n08. Categorización de Establecimientos de Servicios médicos de apoyo (rayos X, rehabilitación, casas de reposo, centros de apoyo al diagnóstico):\n- Requisitos: Solicitud al Director General DIRESA indicando código único RENAES.\n- Costo: S/. 507.97. Plazo: 30 días hábiles. Inicio: Trámite Documentario DIRESA.\n09. Autorización Sanitaria Para Traslado De Cadáver:\n- Requisitos: Solicitud DDJJ de familiar directo (hasta 3er grado) o consulado; copia DNI/CE; certificado de defunción (o necropsia de ley si es muerte súbita/violenta; embalsamamiento si viene del extranjero o >48h o infectocontagiosa); boleta de pago.\n- Costo: S/. 53.99. Plazo: 2 días hábiles. Inicio: Trámite Documentario DIRESA.\n10. Autorización Sanitaria Para Cremación De Cadáver:\n- Requisitos: Solicitud DDJJ de familiar; copia DNI/CE o pasaporte; certificado/acta de defunción; certificado y protocolo de necropsia (Anátomo-Patólogo o Médico Legista + autorización fiscal si ingresó a morgue); boleta de pago.\n- Costo: S/. 53.25. Plazo: 2 días hábiles. Inicio: Trámite Documentario DIRESA.\n11. Autorización sanitaria para exhumación y traslado o cremación de restos humanos:\n- Requisitos: Solicitud DDJJ de familiar o consulado; copia DNI/CE o pasaporte; constancia de ubicación del cementerio; certificado/acta de defunción municipal; boleta de pago.\n- Costo: S/. 53.25. Plazo: 2 días hábiles. Inicio: Trámite Documentario DIRESA.\n12. Registro de establecimiento de salud para expedir certificados de salud mental:\n- Requisitos: Solicitud con RUC, domicilio y reseña orgánica; nómina de psicólogos y psiquiatras colegiados hábiles; resolución de categorización mínimo I-3; registro de firmas; croquis.\n- Costo: S/. 452.08. Plazo: 4 días hábiles. Inicio: Trámite Documentario DIRESA.\n13. Verificación de Funcionamiento de Bancos de Sangre Tipo 1 y 2:\n- Requisitos: Solicitud; croquis de ubicación; convenio vigente con centro de hemoterapia/banco tipo 2; control de calidad de reactivos (INS); relación de equipos y RR.HH.; recibo de pago.\n- Costo: S/. 555.75. Plazo: 15 días hábiles. Inicio: Trámite Documentario DIRESA.\n14. Autorización para campaña de salud:\n- Requisitos: Solicitud con 7 días de anticipación; croquis; plan de trabajo; nómina de profesionales (permiso MINSA si es extranjero); cartera de servicios; recibo de pago.\n- Costo: S/. 47.88. Plazo: 3 días hábiles. Inicio: Trámite Documentario DIRESA.\n\n[DIRECCIÓN EJECUTIVA DE MEDICAMENTOS, INSUMOS Y DROGAS]\n15. Visación del Libro de Control de Estupefacientes, Psicotrópicos y Precursores (Farmacias, Boticas, EE.SS., Droguerías):\n- Requisitos: Solicitud DDJJ (Representante Legal + Químico Farmacéutico); libro foliado; libro anterior si aplica; pago.\n- Costo: S/. 55.50. Plazo: 3 días hábiles. Inicio: Trámite Documentario DIRESA.\n16. Calificación de Saldos Descartables y verificación de destrucción de Estupefacientes/Psicotrópicos:\n- Requisitos: Solicitud DDJJ con Registro Sanitario; relación de sustancias/medicamentos (en farmacias/boticas entregar sustancias con solicitud).\n- Costo: Gratuito. Plazo: 5 días hábiles. Inicio: Trámite Documentario DIRESA.\n17. Recepción, evaluación y custodia de sustancias fiscalizadas por cierre definitivo de Farmacias/Boticas/Droguerías:\n- Requisitos: Solicitud DDJJ dentro de 15 días hábiles previos al cierre; libros de control; listado y entrega de sustancias.\n- Costo: Gratuito. Plazo: 5 días hábiles. Inicio: Trámite Documentario DIRESA.\n18. Inscripción y Registro de Médico o Cirujano Dentista para Talonario de Recetario Especial:\n- Requisitos: Ficha de registro llena; copia de DNI, carné CMP o COP y foto actual tamaño pasaporte.\n- Costo: Gratuito. Plazo: Automático. Inicio: Trámite Documentario DIRESA.\n19. Autorización Sanitaria de reinicio de actividades de Farmacias, Boticas y Botiquines:\n- Requisitos: Solicitud DDJJ (propietario + QF); comprobante de pago. Costo: S/. 492.70. Plazo: 15 días hábiles.\n20. Autorización Sanitaria de Funcionamiento o traslado de Droguerías o almacenes especializados:\n- Requisitos: Solicitud DDJJ; RUC; croquis ubicación y distribución interna; contrato de tercero si aplica; habilidad profesional; pago. Costo: S/. 549.40. Plazo: 30 días hábiles.\n21. Autorización Sanitaria de Reinicio de actividades de Droguerías o almacenes especializados:\n- Costo: S/. 527.40. Plazo: 15 días hábiles.\n22. Autorización Sanitaria de Funcionamiento o Traslado de Farmacias, Boticas y Botiquines:\n- Requisitos: Solicitud DDJJ; RUC; croquis ubicación y distribución interna; certificado de habilidad profesional; pago. Costo: S/. 491.90. Plazo: 30 días hábiles.\n23. Autorización Sanitaria de cambios/modificaciones de Farmacias, Boticas y Botiquines:\n- Costo: S/. 128.90. Plazo: 10 días hábiles.\n24. Autorización Sanitaria de Cierre Temporal o Definitivo de Farmacias, Boticas y Botiquines:\n- Costo: S/. 114.20. Plazo: 10 días hábiles.\n25. Registro de Renuncia de Dirección Técnica de Farmacias, Boticas y Botiquines:\n- Costo: Gratuito. Plazo: 6 días hábiles.\n26. Autorización Sanitaria de Dirección Técnica de Farmacias, Boticas y Botiquines:\n- Costo: S/. 130.80. Plazo: 7 días hábiles.\n27. Autorización sanitaria de ampliación del almacén de droguería o almacén especializado (incluye autorización IPEN si emite radiación):\n- Costo: S/. 518.00. Plazo: 30 días hábiles.\n28. Autorización Sanitaria de Cierre Temporal o Definitivo de almacenes especializados y Droguerías:\n- Costo: S/. 114.20. Plazo: 10 días hábiles.\n29. Autorización Sanitaria de cambios/modificaciones de Almacenes especializados y Droguerías:\n- Costo: S/. 114.20. Plazo: 10 días hábiles.\n30. Inscripción en el Registro Nacional de Directores Técnicos:\n- Requisitos: Solicitud DDJJ; copia carné CQF, título profesional, DNI/CE (presentar originales) y foto carné. Costo: Gratuito. Plazo: 3 días hábiles.\n31. Registro de Renuncia de Dirección Técnica o Control de Calidad en Droguerías/Almacenes:\n- Costo: Gratuito. Plazo: 8 días hábiles.\n32. Autorización sanitaria de nueva dirección técnica en droguerías o almacenes:\n- Costo: S/. 130.90. Plazo: 10 días hábiles.\n33. Certificación de Buenas Prácticas de Almacenamiento de Droguerías:\n- Costo: S/. 340.10. Plazo: 40 días hábiles.\n34. Certificación de Buenas Prácticas de Oficina Farmacéutica, Boticas y Farmacias de EE.SS.:\n- Costo: S/. 337.20. Plazo: 40 días hábiles.\n35. Autorización sanitaria para encargo de fabricación/fraccionamiento/envasado a otras droguerías o laboratorios:\n- Costo: S/. 125.70. Plazo: 15 días hábiles.\n36. Autorización Sanitaria de ampliación o implementación de laboratorio de control de calidad en Droguerías:\n- Costo: S/. 560.80. Plazo: 25 días hábiles.\n\n[DIRECCIÓN EJECUTIVA DE SALUD AMBIENTAL]\n37. Registro para Fabricación, importación, comercialización y distribución de Juguetes y/o útiles de Escritorio:\n- Costo: S/. 257.32. Plazo: Automático.\n38. Certificación o Renovación de Autorización Sanitaria a proveedores de Agua para consumo humano en camiones cisternas:\n- Costo: S/. 377.82. Plazo: 12 días hábiles.\n39. Registro de Empresas Prestadoras de Servicios de Saneamiento Ambiental (desinfección, desinsectación, desratización, etc.):\n- Costo: S/. 309.81. Plazo: 12 días hábiles.\n40. Certificación o Renovación de Aprobación Sanitaria de proyectos de piscinas públicas y privadas de uso colectivo:\n- Costo: S/. 425.48. Plazo: 12 días hábiles.\n41. Certificado de Salud Ambiental:\n- Requisitos: Solicitud DDJJ de inscripción; pago en Contabilidad DIRESA; planos de distribución y ubicación; inspección coordinada.\n- Costo: S/. 66.28 (hasta 100 m2) o 6.2% UIT (>100 m2). Plazo: 7 días hábiles.\n42. Certificación de Acreditación para Funcionamiento de Servicios de Salud Ocupacional:\n- Costo: S/. 860.00. Plazo: 30 días hábiles.\n43. Registro, Reinscripción o Ampliación de Empresas Prestadoras de Servicios de Residuos Sólidos (EPS-RS):\n- Costo: S/. 581.67. Plazo: 30 días hábiles.\n44. Registro, Reinscripción o Ampliación de Empresas Comercializadoras de Residuos Sólidos (EC-RS):\n- Costo: S/. 270.31. Plazo: 30 días hábiles.\n45. Registro, Reinscripción o Ampliación de Supervisores de Residuos Sólidos:\n- Costo: S/. 245.29. Plazo: 30 días hábiles.\n46. Aprobación de Estudios de Impacto Ambiental (EIA) o PAMA inherentes al Sector Salud:\n- Costo: S/. 951.20. Plazo: 30 días hábiles.\n47. Opinión Técnica Favorable de Selección de Área para Infraestructura de Residuos Sólidos:\n- Costo: S/. 694.13. Plazo: 30 días hábiles.\n48. Habilitación Sanitaria de Cementerio:\n- Costo: S/. 404.92. Plazo: 12 días hábiles.\n\n[UNIDADES ORGÁNICAS, HOSPITALES Y ÓRGANOS DESCONCENTRADOS — TRÁMITES AL CIUDADANO]\n49. Certificado de Salud:\n- Requisitos: 1) Solicitud según modelo del titular o representante legal; 2) Boleta de depósito (o pago en entidad financiera).\n- Costo: S/. 25.97 (0.68% UIT). Plazo: 5 días hábiles. Inicio: Trámite Documentario. Autoridad: Jefe de Oficina/Departamento.\n50. Constancia de atención:\n- Requisitos: 1) Solicitud según modelo del titular o representante legal; 2) Boleta de depósito.\n- Costo: S/. 16.53 (0.44% UIT). Plazo: 2 días hábiles. Inicio: Trámite Documentario.\n51. Copia de Historia Clínica o Epicrisis:\n- Requisitos: 1) Solicitud según modelo del titular o representante legal; 2) Boleta de depósito.\n- Costo: S/. 10.98 (0.29% UIT). Plazo: 3 días hábiles. Inicio: Trámite Documentario.\n52. Informe Médico, Psicosomático, Psicológico u Odontológico:\n- Requisitos: 1) Solicitud según modelo del titular o representante legal; 2) Boleta de depósito.\n- Costo: S/. 25.05 (0.66% UIT). Plazo: 3 días hábiles. Inicio: Trámite Documentario.\n53. Certificado de Discapacidad:\n- Requisitos: 1) Solicitud según modelo del titular o representante legal; 2) Boleta de depósito (trámite gratuito).\n- Costo: Gratuito. Plazo: 15 días hábiles. Inicio: Trámite Documentario.\n54. Certificado de Salud Mental:\n- Requisitos: 1) Solicitud según modelo del titular o representante legal; 2) Boleta de depósito.\n- Costo: S/. 26.04 (0.69% UIT). Plazo: 5 días hábiles. Inicio: Trámite Documentario.\n55. Informe Psicológico:\n- Requisitos: 1) Solicitud según modelo del titular o representante legal; 2) Boleta de depósito.\n- Costo: S/. 26.08 (0.69% UIT). Plazo: 2 días hábiles. Inicio: Trámite Documentario.\n";
+    const UI_COPY = {
+  es: {
+    textoGrande: "Letra más grande",
+    headingConsent: "¿Cómo prefieres hacer tu consulta?",
+    consentPasos: [
+      {
+        titulo: "Tu voz no se graba",
+        detalle: "Solo escuchamos tu consulta en <span class='data-chip'>memoria temporal</span>.",
+      },
+      {
+        titulo: "Sin datos personales",
+        detalle: "Nunca te pediremos <span class='data-chip'>DNI</span> ni tu nombre.",
+      },
+    ],
+    btnHablar: "Hablar con micrófono",
+    btnTocar: "Tocar opciones en pantalla",
+    headingVoz: "Toca el círculo verde y di tu consulta",
+    micReposo: "Toca para hablar",
+    micEscuchando: "Toca para enviar",
+    micInlineReposo: "Preguntar con micrófono",
+    micInlineEscuchando: "Escuchando... Toca para enviar",
+    guiaVozInicial: "Pregunta por citas, horarios, ubicaciones, documentos o SIS",
+    guiaVozReintento: "No se escuchó con claridad. Intenta una vez más o toca los 5 temas.",
+    verTemasDesdeVoz: "Ver los 5 temas en pantalla",
+    headingCategorias: "Toca el tema de tu consulta",
+    temas: {
+      citas: "Sacar citas",
+      horarios: "Ver horarios",
+      ubicaciones: "Ubicaciones",
+      documentos: "Documentos",
+      sis: "Seguro SIS",
+    },
+    irAVoz: "Preguntar con micrófono",
+    headingSubtemas: "Toca la pregunta que buscas",
+    atrasTemas: "Atrás a los 5 temas",
+    headingRespuesta: "Sigue estos pasos",
+    repetirAudio: "Repetir audio",
+    hablarLento: "Hablar más lento",
+    hablarNormal: "Velocidad normal",
+    terminarAtencion: "Terminar atención",
+    headingFacilitador: "Un orientador te ayudará en persona",
+    pasosFacilitador: [
+      {
+        titulo: "Acércate a Admisión",
+        detalle: "Ve a la ventanilla de <span class='data-chip'>Admisión</span> en el <span class='data-chip'>primer piso</span>.",
+      },
+      {
+        titulo: "Pide apoyo bilingüe",
+        detalle: "Solicita al <span class='data-chip'>facilitador intercultural</span> del establecimiento.",
+      },
+    ],
+    pasosUrgenciaClinica: [
+      {
+        titulo: "Este módulo no da diagnóstico",
+        detalle: "Rimay orienta únicamente sobre trámites administrativos.",
+      },
+      {
+        titulo: "Acude de inmediato a Triaje",
+        detalle: "Si tienes dolor o urgencia, pasa ahora a <span class='data-chip'>Triaje / Emergencia</span>.",
+      },
+    ],
+    headingEncuesta: "¿Te ayudó la orientación de Rimay?",
+    subEncuesta: "Toca una opción para finalizar",
+    votoSi: "Sí me ayudó",
+    votoNo: "No me ayudó",
+    volverInicio: "Volver al inicio",
+    pedirAyuda: "Pedir ayuda a una persona",
+    cargandoVoz: "Escuchando y buscando tus pasos...",
+    cargandoDatos: "Preparando tus pasos...",
+    badgeTupa: "Información encontrada en el TUPA · DIRESA Junín",
+  },
+  qvw: {
+    textoGrande: "Hatun qillqa",
+    headingConsent: "¿Imanuytaq tapukuyta munanki?",
+    consentPasos: [
+      {
+        titulo: "Kunkaykita manam waqaychanchikchu",
+        detalle: "Rimashqaykita <span class='data-chip'>ratullam</span> uyarinchik yanapanapaq.",
+      },
+      {
+        titulo: "Mana sutiykita mañakunchikchu",
+        detalle: "Manam <span class='data-chip'>DNI</span> qillqaykita nitaq sutiykita mañakunchikchu.",
+      },
+    ],
+    btnHablar: "Micrófonowan rimay",
+    btnTocar: "Pantallachaw akllay",
+    headingVoz: "Qomer botonta ñitiy hinaspa tapukuy",
+    micReposo: "Rimanapaq ñitiy",
+    micEscuchando: "Apachinapaq ñitiy",
+    micInlineReposo: "Micrófonowan tapukuy",
+    micInlineEscuchando: "Uyariykushayki... Apachinapaq ñitiy",
+    guiaVozInicial: "Citas, horarios, ubicaciones, documentos icha SISmanta tapukuy",
+    guiaVozReintento: "Mana allintachu uyarikurqan. Yapamanta rimay icha 5 temata ñitiy.",
+    verTemasDesdeVoz: "5 temakunata pantallachaw qaway",
+    headingCategorias: "Tapukuyniykita pantallachaw ñitiy",
+    temas: {
+      citas: "Cita mañakuy",
+      horarios: "Atención urakuna",
+      ubicaciones: "Maychaw kayan",
+      documentos: "Ima apamuna",
+      sis: "SIS seguro",
+    },
+    irAVoz: "Micrófonowan tapukuy",
+    headingSubtemas: "Tapukuyniykita akllay",
+    atrasTemas: "5 temakunaman kutiy",
+    headingRespuesta: "Kay pachakunata qatiy",
+    repetirAudio: "Yapamanta uyariy",
+    hablarLento: "Allillamanta rimay",
+    hablarNormal: "Kuska kallpalla",
+    terminarAtencion: "Tukuy",
+    headingFacilitador: "Huk yanapaqmi kikillan yanapashunki",
+    pasosFacilitador: [
+      {
+        titulo: "Admisión ventanillaman asuykuy",
+        detalle: "<span class='data-chip'>Ñawpaq pisochaw</span> <span class='data-chip'>Admisión</span> punkuman riy.",
+      },
+      {
+        titulo: "Yanapaqta qayay",
+        detalle: "Chilca hampina wasipa <span class='data-chip'>facilitador</span> yanapaqninta tapukuy.",
+      },
+    ],
+    pasosUrgenciaClinica: [
+      {
+        titulo: "Manam hampikuqchu",
+        detalle: "Rimayqa tramitekunallamantam willakuyta qushunki.",
+      },
+      {
+        titulo: "Kananlla Triajeman riy",
+        detalle: "Nanaywan icha urgenciawan kashpaqa <span class='data-chip'>Triaje / Emergencia</span> ukuman yaykuy.",
+      },
+    ],
+    headingEncuesta: "¿Rimaypa yanapaynin allinchu karqan?",
+    subEncuesta: "Hukta ñitiy tukunapaq",
+    votoSi: "Arí, yanapamarqanmi",
+    votoNo: "Manam",
+    volverInicio: "Qallariyman kutiy",
+    pedirAyuda: "Runawan yanapachikuy",
+    cargandoVoz: "Rimashqaykita tantiyaykushanchik...",
+    cargandoDatos: "Yanapayta kamariykushanchik...",
+    badgeTupa: "TUPA DIRESA Junín qillqamanta willakuy",
+  },
+};
+    const PASOS_ESTRUCTURADOS_FAQ = {
+  CITA_01: {
+    es: [
+      { titulo: "Presenta tu DNI en Admisión", detalle: "Acércate a la ventanilla de <span class='data-chip'>Admisión</span> con tu <span class='data-chip'>DNI físico</span>." },
+      { titulo: "Valida tu SIS o pasa por Caja", detalle: "Indica si tienes <span class='data-chip'>SIS activo</span>; si no tienes seguro, paga tu consulta en <span class='data-chip'>Caja</span>." },
+      { titulo: "Recibe tu ticket y pasa a Triaje", detalle: "Con tu ticket de turno, dirígete primero a <span class='data-chip'>Triaje</span> antes del consultorio." },
+    ],
+    qvw: [
+      { titulo: "DNIykita Admisiónman apay", detalle: "<span class='data-chip'>DNI</span> qillqaykiwan <span class='data-chip'>Admisión</span> ventanillaman asuykuy." },
+      { titulo: "SIS seguroykita willakuy", detalle: "<span class='data-chip'>SIS</span> kaptinqa mana qullqillapaqmi; mana kaptinqa <span class='data-chip'>Caja</span>man riy." },
+      { titulo: "Ticketniykiwan Triajeman yaykuy", detalle: "Turnoykita chaskikur ñawpaqta <span class='data-chip'>Triaje</span> ukuman riy." },
+    ],
+  },
+  CITA_02: {
+    es: [
+      { titulo: "Cupos del turno mañana", detalle: "Se entregan por orden de llegada en <span class='data-chip'>Admisión</span> desde las <span class='data-chip'>07:00 a. m.</span>" },
+      { titulo: "Cupos del turno tarde", detalle: "Para atención en la tarde, acércate desde la <span class='data-chip'>01:00 p. m.</span>" },
+      { titulo: "Reprogramar una cita perdida", detalle: "Lleva tu <span class='data-chip'>DNI</span> a <span class='data-chip'>Admisión</span> para asignar una nueva fecha disponible." },
+    ],
+    qvw: [
+      { titulo: "Tutamanta cupokuna", detalle: "<span class='data-chip'>Admisión</span>chaw chayamushqaykiman hina <span class='data-chip'>07:00 a. m.</span> uramanta qunman." },
+      { titulo: "Tarde cupokuna", detalle: "Tarde turnopaqqa <span class='data-chip'>01:00 p. m.</span> uramanta asuykuy." },
+      { titulo: "Cita qunqashqata tikray", detalle: "<span class='data-chip'>DNI</span>ykiwan <span class='data-chip'>Admisión</span>man riy huk punchawpaq churananpaq." },
+    ],
+  },
+  HOR_01: {
+    es: [
+      { titulo: "Días de atención general", detalle: "Admisión y Consultorios atienden de <span class='data-chip'>lunes a sábado</span>." },
+      { titulo: "Horario del turno mañana", detalle: "Atención continua de <span class='data-chip'>07:00 a. m. a 01:00 p. m.</span>" },
+      { titulo: "Horario del turno tarde", detalle: "Atención continua de <span class='data-chip'>01:00 p. m. a 07:00 p. m.</span>" },
+    ],
+    qvw: [
+      { titulo: "Kicharay punchawkuna", detalle: "Admisiónwan Consultoriokunaqa <span class='data-chip'>lunesmanta sabadokama</span> kicharayan." },
+      { titulo: "Tutamanta turno", detalle: "Tutamantaqa <span class='data-chip'>07:00 a. m. – 01:00 p. m.</span> urakama yanapakun." },
+      { titulo: "Tarde turno", detalle: "Tardepaqqa <span class='data-chip'>01:00 p. m. – 07:00 p. m.</span> urakama yanapakun." },
+    ],
+  },
+  HOR_02: {
+    es: [
+      { titulo: "Muestras en Laboratorio", detalle: "Lunes a sábado de <span class='data-chip'>07:00 a. m. a 09:30 a. m.</span> con orden médica." },
+      { titulo: "Vacunación y control CRED", detalle: "De <span class='data-chip'>07:30 a. m. a 12:30 p. m.</span> y de <span class='data-chip'>01:30 p. m. a 06:30 p. m.</span>" },
+      { titulo: "Entrega en Farmacia", detalle: "Atiende en todo el horario de consultorios presentando tu <span class='data-chip'>receta sellada</span>." },
+    ],
+    qvw: [
+      { titulo: "Laboratorio muestrakuna", detalle: "Lunesmanta sabadokama <span class='data-chip'>07:00 a. m. – 09:30 a. m.</span> orden médicawan." },
+      { titulo: "Wamrakuna Vacunación hinaspa CRED", detalle: "<span class='data-chip'>07:30 a. m. – 12:30 p. m.</span> hinaspa <span class='data-chip'>01:30 p. m. – 06:30 p. m.</span>" },
+      { titulo: "Farmacia hampikuna", detalle: "Consultorio urankunachaw kicharayan <span class='data-chip'>sellashqa receta</span>ykiwan." },
+    ],
+  },
+  UBI_01: {
+    es: [
+      { titulo: "Ventanillas de Admisión", detalle: "En el <span class='data-chip'>primer piso</span>, frente a la puerta principal de ingreso." },
+      { titulo: "Ventanilla de Caja", detalle: "Ubicada justo al costado de <span class='data-chip'>Admisión</span> en el primer piso." },
+      { titulo: "Oficina de Seguros SIS", detalle: "En el <span class='data-chip'>primer piso</span>, junto al área administrativa señalizada." },
+    ],
+    qvw: [
+      { titulo: "Admisión ventanillakuna", detalle: "<span class='data-chip'>Ñawpaq pisochaw</span>, hatun punkumanta yaykuyllachaw kayan." },
+      { titulo: "Caja paganapaq", detalle: "<span class='data-chip'>Admisión</span> waqtanchawmi ñawpaq pisochaw kayan." },
+      { titulo: "SIS Seguro oficina", detalle: "<span class='data-chip'>Ñawpaq pisochaw</span> área administrativa waqtanchaw señalashqa kayan." },
+    ],
+  },
+  UBI_02: {
+    es: [
+      { titulo: "Triaje y Farmacia", detalle: "En el <span class='data-chip'>primer piso</span>, pasando el hall principal de Admisión." },
+      { titulo: "Consultorios externos", detalle: "Sigue los carteles por número de consultorio indicados en tu <span class='data-chip'>ticket</span>." },
+      { titulo: "Apoyo en puerta", detalle: "Si buscas Laboratorio o Vacunas, consulta al <span class='data-chip'>orientador de ingreso</span>." },
+    ],
+    qvw: [
+      { titulo: "Triaje hinaspa Farmacia", detalle: "<span class='data-chip'>Ñawpaq pisochaw</span> kayan, Admisiónta pasaykur." },
+      { titulo: "Consultoriokuna", detalle: "<span class='data-chip'>Ticket</span>niykichaw yupayta qaway pasadizochaw tarinaykipaq." },
+      { titulo: "Punkuchaw yanapaq", detalle: "Laboratorio icha Vacunapaqqa punkuchaw <span class='data-chip'>orientador</span>ta tapukuy." },
+    ],
+  },
+  DOC_01: {
+    es: [
+      { titulo: "Lleva tu DNI vigente", detalle: "Presenta obligatoriamente tu <span class='data-chip'>DNI físico</span> o Carné de Extranjería." },
+      { titulo: "Si es atención para niños", detalle: "Trae el <span class='data-chip'>DNI del menor</span>, DNI del padre o madre y <span class='data-chip'>carné CRED</span>." },
+      { titulo: "Pacientes referidos", detalle: "Si te envían de otro establecimiento, entrega tu <span class='data-chip'>hoja de referencia</span>." },
+    ],
+    qvw: [
+      { titulo: "DNI qillqaykita apamuy", detalle: "Rikachikunapaqqa <span class='data-chip'>DNI físico</span>ykita apamunaykim." },
+      { titulo: "Wamrakunapaq kaptinqa", detalle: "<span class='data-chip'>Wamrapa DNInta</span>, tayta/mamapa DNInta hinaspa <span class='data-chip'>CRED carnet</span>ta apamuy." },
+      { titulo: "Huk hampina wasimanta hamushpa", detalle: "Referido hamushpaqa <span class='data-chip'>hoja de referencia</span> qillqata qukuy." },
+    ],
+  },
+  DOC_02: {
+    es: [
+      { titulo: "DNI original en Admisión", detalle: "Acércate a <span class='data-chip'>Admisión</span> con tu <span class='data-chip'>DNI vigente</span>." },
+      { titulo: "Comprobante de domicilio en Chilca", detalle: "Lleva un <span class='data-chip'>recibo de agua o luz</span> reciente de tu vivienda en Chilca." },
+      { titulo: "Constancia de seguro SIS", detalle: "Si ya cuentas con <span class='data-chip'>SIS activo</span>, indícalo al abrir tu carpeta." },
+    ],
+    qvw: [
+      { titulo: "DNI originalniykita apay", detalle: "<span class='data-chip'>Admisión</span>man <span class='data-chip'>DNI</span>ykiwan asuykuy." },
+      { titulo: "Yaku icha luz recibo", detalle: "Chilcachaw tiyashqaykita rikuchinapaq <span class='data-chip'>recibo de agua/luz</span>ta apamuy." },
+      { titulo: "SIS seguroyki kaptinqa willakuy", detalle: "Historia mushuqta kichashpa <span class='data-chip'>SIS</span>niykita willakuy." },
+    ],
+  },
+  DOC_03: {
+    es: [
+      { titulo: "Presenta solicitud en Trámite Documentario", detalle: "Entrega tu solicitud según modelo en <span class='data-chip'>Trámite Documentario</span>." },
+      { titulo: "Adjunta boleta de pago", detalle: "Realiza el pago por derecho de trámite de <span class='data-chip'>S/. 25.97</span>." },
+      { titulo: "Plazo de entrega", detalle: "El certificado se emite en un máximo de <span class='data-chip'>05 días hábiles</span>." },
+    ],
+    qvw: [
+      { titulo: "Trámite Documentariochaw solicitudta churay", detalle: "<span class='data-chip'>Trámite Documentario</span> punkuchaw solicitudniykita qukuy." },
+      { titulo: "Boleta de pagota apamuy", detalle: "Trámitepaq <span class='data-chip'>S/. 25.97</span> qullqi pagashqayki boletata churay." },
+      { titulo: "Chaskiy punchawkuna", detalle: "Certificadoqa <span class='data-chip'>05 días hábiles</span> ukuchawmi lluqsin." },
+    ],
+  },
+  DOC_04: {
+    es: [
+      { titulo: "Solicitud en Trámite Documentario", detalle: "Presenta el formato del titular en <span class='data-chip'>Trámite Documentario</span>." },
+      { titulo: "Pago por derecho de trámite", detalle: "Adjunta tu boleta de depósito por <span class='data-chip'>S/. 16.53</span>." },
+      { titulo: "Plazo de atención", detalle: "Tu constancia estará lista en <span class='data-chip'>02 días hábiles</span>." },
+    ],
+    qvw: [
+      { titulo: "Trámite Documentarioman asuykuy", detalle: "Titularpa solicitudninta <span class='data-chip'>Trámite Documentario</span>chaw churay." },
+      { titulo: "Boleta de pagota churay", detalle: "Derecho de trámitepaq <span class='data-chip'>S/. 16.53</span> qullqi boletata apamuy." },
+      { titulo: "Chaskiy punchaw", detalle: "Constanciaykiqa <span class='data-chip'>02 días hábiles</span> ukuchawmi lluqsin." },
+    ],
+  },
+  DOC_05: {
+    es: [
+      { titulo: "Solicitud del titular o representante", detalle: "Preséntala en <span class='data-chip'>Trámite Documentario</span> del establecimiento." },
+      { titulo: "Boleta de depósito", detalle: "Adjunta el comprobante de pago por <span class='data-chip'>S/. 10.98</span>." },
+      { titulo: "Plazo de entrega", detalle: "La copia de Historia Clínica o Epicrisis demora <span class='data-chip'>03 días hábiles</span>." },
+    ],
+    qvw: [
+      { titulo: "Solicitudta churay", detalle: "<span class='data-chip'>Trámite Documentario</span>chaw titularpa solicitudninta qukuy." },
+      { titulo: "Boleta de pagota apamuy", detalle: "Copia urqunapaq <span class='data-chip'>S/. 10.98</span> qullqi boletata churay." },
+      { titulo: "Chaskiy punchawkuna", detalle: "Historia Clínica copiaqa <span class='data-chip'>03 días hábiles</span> ukuchawmi qushunki." },
+    ],
+  },
+  DOC_06: {
+    es: [
+      { titulo: "Trámite totalmente gratuito", detalle: "No se realiza ningún pago por el <span class='data-chip'>Certificado de Discapacidad</span>." },
+      { titulo: "Presenta tu solicitud", detalle: "Entrega la solicitud según modelo en <span class='data-chip'>Trámite Documentario</span>." },
+      { titulo: "Plazo de resolución", detalle: "El trámite se resuelve en un plazo de <span class='data-chip'>15 días hábiles</span>." },
+    ],
+    qvw: [
+      { titulo: "Mana qullqillapaq trámite", detalle: "<span class='data-chip'>Certificado de Discapacidad</span>qa <span class='data-chip'>gratuito</span>m, manam pagakunchu." },
+      { titulo: "Solicitudta churay", detalle: "<span class='data-chip'>Trámite Documentario</span>chaw solicitudniykita qukuy." },
+      { titulo: "Chaskiy punchawkuna", detalle: "Kay trámiteqa <span class='data-chip'>15 días hábiles</span> ukuchawmi lluqsin." },
+    ],
+  },
+  DOC_07: {
+    es: [
+      { titulo: "Solicitud en Trámite Documentario", detalle: "Presenta el formato del titular en <span class='data-chip'>Trámite Documentario</span>." },
+      { titulo: "Boleta según documento", detalle: "Paga <span class='data-chip'>S/. 26.04</span> (Salud Mental) o <span class='data-chip'>S/. 26.08</span> (Informe Psicológico)." },
+      { titulo: "Plazo de entrega", detalle: "Salud Mental toma <span class='data-chip'>05 días hábiles</span> e Informe Psicológico <span class='data-chip'>02 días hábiles</span>." },
+    ],
+    qvw: [
+      { titulo: "Solicitudta churay", detalle: "<span class='data-chip'>Trámite Documentario</span>chaw solicitudniykita qukuy." },
+      { titulo: "Boleta de pagota apamuy", detalle: "<span class='data-chip'>S/. 26.04</span> (Salud Mental) icha <span class='data-chip'>S/. 26.08</span> (Informe Psicológico)." },
+      { titulo: "Chaskiy punchawkuna", detalle: "Salud Mental <span class='data-chip'>05 días</span>, Informe Psicológico <span class='data-chip'>02 días hábiles</span>." },
+    ],
+  },
+  DOC_08: {
+    es: [
+      { titulo: "Solicitud en Trámite Documentario", detalle: "Entrega la solicitud según modelo en <span class='data-chip'>Trámite Documentario</span>." },
+      { titulo: "Adjunta boleta de pago", detalle: "Realiza el pago por derecho de trámite de <span class='data-chip'>S/. 25.05</span>." },
+      { titulo: "Plazo de atención", detalle: "El informe médico u odontológico se entrega en <span class='data-chip'>03 días hábiles</span>." },
+    ],
+    qvw: [
+      { titulo: "Solicitudta churay", detalle: "<span class='data-chip'>Trámite Documentario</span>chaw solicitudniykita qukuy." },
+      { titulo: "Boleta de pagota apamuy", detalle: "Trámitepaq <span class='data-chip'>S/. 25.05</span> qullqi boletata churay." },
+      { titulo: "Chaskiy punchawkuna", detalle: "Informe médicoqa <span class='data-chip'>03 días hábiles</span> ukuchawmi qushunki." },
+    ],
+  },
+  SIS_01: {
+    es: [
+      { titulo: "Tener DNI vigente", detalle: "Necesitas tu <span class='data-chip'>DNI</span> o Carné de Extranjería en buen estado." },
+      { titulo: "No contar con otro seguro", detalle: "No debes figurar activo en <span class='data-chip'>EsSalud</span> ni en otro seguro privado." },
+      { titulo: "Acude a la Oficina del SIS", detalle: "Realiza el trámite gratuito en la <span class='data-chip'>Unidad de Seguros (1.° piso)</span>." },
+    ],
+    qvw: [
+      { titulo: "DNIyki allin kananmi", detalle: "<span class='data-chip'>DNI</span> qillqayki vijente kananmi." },
+      { titulo: "Mana huk seguroyuq kay", detalle: "Manam <span class='data-chip'>EsSalud</span> nitaq huk seguroyki kananmi." },
+      { titulo: "SIS Oficinaman asuykuy", detalle: "<span class='data-chip'>Ñawpaq pisochaw SIS oficina</span>man riy qillqachikunaykipaq." },
+    ],
+  },
+  SIS_02: {
+    es: [
+      { titulo: "Lleva tu DNI vigente", detalle: "Presenta tu <span class='data-chip'>DNI físico</span> del titular o asegurado." },
+      { titulo: "Acredita que vives en Chilca", detalle: "Muestra un <span class='data-chip'>recibo de luz o agua</span> actual de tu domicilio." },
+      { titulo: "Actualiza en Unidad de Seguros", detalle: "Acércate a la <span class='data-chip'>Oficina del SIS (1.° piso)</span> para activar tu atención aquí." },
+    ],
+    qvw: [
+      { titulo: "DNIykita apamuy", detalle: "<span class='data-chip'>DNI físico</span>ykita aparikur hamuy." },
+      { titulo: "Chilcachaw tiyashqaykita rikuchiy", detalle: "Mushuq <span class='data-chip'>yaku icha luz recibo</span>ykita apamuy." },
+      { titulo: "SIS Oficinachaw tikrachiy", detalle: "<span class='data-chip'>Ñawpaq pisochaw SIS oficina</span>man riy Chilcaman tikrananpaq." },
+    ],
+  },
+};
+    /* ==========================================================================
+   Rimay — Ilustraciones SVG vectoriales 100 % locales de documentos físicos
+   Se muestran sincronizadas cuando la voz nombra cada requisito en las FAQs.
+   ========================================================================== */
+
+const DOCUMENT_VISUALS = {
+  dni: {
+    id: "dni",
+    etiquetaEs: "DNI físico vigente",
+    etiquetaQvw: "DNI qillqa",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="4" y="4" width="172" height="108" rx="12" fill="#E0F2FE" stroke="#0369A1" stroke-width="3"/>
+        <rect x="4" y="4" width="172" height="24" rx="10" fill="#0369A1"/>
+        <text x="16" y="21" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">PERÚ · DNI</text>
+        <rect x="16" y="38" width="44" height="54" rx="6" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+        <circle cx="38" cy="56" r="10" fill="#0369A1"/>
+        <path d="M22 86c0-9 7-14 16-14s16 5 16 14" fill="#0369A1"/>
+        <rect x="72" y="42" width="86" height="10" rx="4" fill="#0369A1" opacity="0.8"/>
+        <rect x="72" y="60" width="68" height="8" rx="4" fill="#0284C7" opacity="0.55"/>
+        <rect x="72" y="76" width="52" height="8" rx="4" fill="#0284C7" opacity="0.55"/>
+      </svg>
+    `,
+  },
+  recibo: {
+    id: "recibo",
+    etiquetaEs: "Recibo de agua o luz",
+    etiquetaQvw: "Yaku icha luz recibo",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="26" y="6" width="128" height="104" rx="10" fill="#FFFFFF" stroke="#0F6B4A" stroke-width="3"/>
+        <rect x="26" y="6" width="128" height="24" rx="8" fill="#0F6B4A"/>
+        <text x="42" y="22" fill="#FFFFFF" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">RECIBO AGUA / LUZ</text>
+        <path d="M54 44c-6 9-10 14-10 19a10 10 0 0 0 20 0c0-5-4-10-10-19z" fill="#0284C7"/>
+        <path d="M84 42l-9 16h8l-3 14 12-18h-8l4-12z" fill="#D97706"/>
+        <rect x="42" y="82" width="96" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="42" y="95" width="70" height="6" rx="3" fill="#64748B" opacity="0.35"/>
+      </svg>
+    `,
+  },
+  cred: {
+    id: "cred",
+    etiquetaEs: "Carné CRED y vacunas",
+    etiquetaQvw: "CRED / vacuna carnet",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="14" y="8" width="152" height="100" rx="12" fill="#ECFDF5" stroke="#047857" stroke-width="3"/>
+        <rect x="14" y="8" width="152" height="26" rx="10" fill="#047857"/>
+        <text x="28" y="26" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="Segoe UI, sans-serif">CARNÉ CRED / VACUNAS</text>
+        <circle cx="44" cy="64" r="16" fill="#A7F3D0" stroke="#059669" stroke-width="2"/>
+        <path d="M44 54v20M34 64h20" stroke="#047857" stroke-width="4" stroke-linecap="round"/>
+        <rect x="72" y="48" width="76" height="9" rx="4" fill="#065F46" opacity="0.75"/>
+        <rect x="72" y="64" width="60" height="8" rx="4" fill="#059669" opacity="0.5"/>
+        <rect x="72" y="79" width="66" height="8" rx="4" fill="#059669" opacity="0.5"/>
+      </svg>
+    `,
+  },
+  referencia: {
+    id: "referencia",
+    etiquetaEs: "Hoja de referencia",
+    etiquetaQvw: "Hoja de referencia qillqa",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="28" y="6" width="124" height="104" rx="10" fill="#FFFFFF" stroke="#0F6B4A" stroke-width="3"/>
+        <path d="M46 24h14M53 17v14" stroke="#0F6B4A" stroke-width="4" stroke-linecap="round"/>
+        <text x="68" y="29" fill="#0F6B4A" font-size="11.5" font-weight="800" font-family="Segoe UI, sans-serif">REFERENCIA</text>
+        <rect x="44" y="44" width="92" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="44" y="59" width="78" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <path d="M54 86h58m-10-9l12 9-12 9" fill="none" stroke="#0F6B4A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    `,
+  },
+  receta: {
+    id: "receta",
+    etiquetaEs: "Receta médica sellada",
+    etiquetaQvw: "Sellashqa receta",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="28" y="6" width="124" height="104" rx="10" fill="#FFFFFF" stroke="#0F6B4A" stroke-width="3"/>
+        <text x="42" y="34" fill="#0F6B4A" font-size="20" font-weight="900" font-family="Segoe UI, sans-serif">Rx</text>
+        <rect x="74" y="22" width="62" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="42" y="48" width="94" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="42" y="63" width="76" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <circle cx="122" cy="86" r="14" fill="#E6F4EE" stroke="#0F6B4A" stroke-width="2.5" stroke-dasharray="3 2"/>
+        <path d="M116 86l4 4 8-8" fill="none" stroke="#0F6B4A" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    `,
+  },
+  orden: {
+    id: "orden",
+    etiquetaEs: "Orden médica de análisis",
+    etiquetaQvw: "Orden médica",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="26" y="6" width="128" height="104" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="3"/>
+        <text x="40" y="26" fill="#0369A1" font-size="11.5" font-weight="800" font-family="Segoe UI, sans-serif">ORDEN LABORATORIO</text>
+        <rect x="44" y="42" width="64" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="44" y="58" width="54" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="44" y="74" width="60" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="122" y="42" width="16" height="46" rx="8" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.5"/>
+        <rect x="120" y="38" width="20" height="8" rx="3" fill="#0369A1"/>
+      </svg>
+    `,
+  },
+  solicitud: {
+    id: "solicitud",
+    etiquetaEs: "Solicitud según modelo",
+    etiquetaQvw: "Solicitud qillqa",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="28" y="6" width="124" height="104" rx="10" fill="#FFFFFF" stroke="#0F6B4A" stroke-width="3"/>
+        <rect x="28" y="6" width="124" height="22" rx="8" fill="#0F6B4A"/>
+        <text x="48" y="21" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="Segoe UI, sans-serif">SOLICITUD</text>
+        <rect x="44" y="40" width="92" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="44" y="55" width="92" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <rect x="44" y="70" width="66" height="8" rx="4" fill="#64748B" opacity="0.45"/>
+        <path d="M96 92c8-8 14 2 22-4" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    `,
+  },
+  boleta: {
+    id: "boleta",
+    etiquetaEs: "Boleta de pago / depósito",
+    etiquetaQvw: "Boleta de pago",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="24" y="10" width="132" height="96" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="3"/>
+        <text x="38" y="34" fill="#B45309" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">BOLETA DE PAGO</text>
+        <circle cx="56" cy="68" r="16" fill="#FDE68A" stroke="#B45309" stroke-width="2.5"/>
+        <text x="46" y="73" fill="#78350F" font-size="13" font-weight="900" font-family="Segoe UI, sans-serif">S/.</text>
+        <rect x="84" y="56" width="56" height="8" rx="4" fill="#B45309" opacity="0.55"/>
+        <rect x="84" y="72" width="42" height="8" rx="4" fill="#B45309" opacity="0.4"/>
+      </svg>
+    `,
+  },
+  ticket: {
+    id: "ticket",
+    etiquetaEs: "Ticket de turno",
+    etiquetaQvw: "Turno ticket",
+    svg: `
+      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
+        <rect x="30" y="12" width="120" height="92" rx="10" fill="#ECFDF5" stroke="#0F6B4A" stroke-width="3"/>
+        <text x="52" y="36" fill="#0F6B4A" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">TICKET TURNO</text>
+        <text x="64" y="76" fill="#0F172A" font-size="28" font-weight="900" font-family="Segoe UI, sans-serif">A-12</text>
+      </svg>
+    `,
+  },
+};
+
+/**
+ * Detecta qué documento visual ilustra mejor un paso concreto según su texto.
+ */
+function detectarDocumentoParaPaso(paso) {
+  const txt = `${paso?.titulo || ""} ${paso?.detalle || ""}`.toLowerCase();
+  if (txt.includes("cred") || txt.includes("vacuna")) return DOCUMENT_VISUALS.cred;
+  if (txt.includes("referencia")) return DOCUMENT_VISUALS.referencia;
+  if (txt.includes("recibo") || txt.includes("agua") || txt.includes("luz"))
+    return DOCUMENT_VISUALS.recibo;
+  if (txt.includes("receta")) return DOCUMENT_VISUALS.receta;
+  if (txt.includes("orden médica") || txt.includes("orden medica")) return DOCUMENT_VISUALS.orden;
+  if (txt.includes("boleta") || txt.includes("s/.") || txt.includes("pago"))
+    return DOCUMENT_VISUALS.boleta;
+  if (txt.includes("solicitud")) return DOCUMENT_VISUALS.solicitud;
+  if (txt.includes("ticket")) return DOCUMENT_VISUALS.ticket;
+  if (txt.includes("dni")) return DOCUMENT_VISUALS.dni;
+  return null;
+}
+
+/**
+ * Extrae el arreglo de documentos visuales asociados a cada índice de paso (0..N-1).
+ */
+function mapearDocumentosPorPasos(pasos) {
+  return (pasos || []).map((p) => detectarDocumentoParaPaso(p));
+}
+    function escaparHtml(str) {
+  return (str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function resaltarDatosClaveEnDetalle(textoSeguro) {
+  const claves = [
+    "Admisión",
+    "Trámite Documentario",
+    "Caja",
+    "Triaje",
+    "Farmacia",
+    "Laboratorio",
+    "DNI físico",
+    "DNI",
+    "SIS",
+    "CRED",
+    "primer piso",
+    "07:00 a. m.",
+    "01:00 p. m.",
+  ];
+  let salida = escaparHtml(textoSeguro);
+  claves.forEach((termino) => {
+    const reg = new RegExp(`\\b(${termino.replace(/\./g, "\\.")})\\b`, "gi");
+    salida = salida.replace(reg, "<span class='data-chip'>$1</span>");
+  });
+  return salida;
+}
+
+function convertirTextoBackendAPasos(textoCrudo, idioma) {
+  const limpio = (textoCrudo || "")
+    .replace(/^\[PENDIENTE DE VALIDACIÓN NATIVA\]\s*/i, "")
+    .trim();
+
+  if (!limpio) return [];
+
+  let bloques = limpio.split(/\s*\d+\)\s*/).filter((b) => b.trim().length > 3);
+  if (bloques.length > 1 && limpio.indexOf("1)") > 8) {
+    bloques = bloques.slice(1);
+  }
+  if (bloques.length <= 1) {
+    bloques = limpio
+      .split(/(?<=[.;])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 3);
+  }
+
+  return bloques.slice(0, 4).map((oracion, idx) => ({
+    titulo: idioma === "qvw" ? `Pacha ${idx + 1}` : `Paso ${idx + 1}`,
+    detalle: resaltarDatosClaveEnDetalle(oracion),
+  }));
+}
+
+function pintarTarjetasDePasos(contenedorOl, listaPasos) {
+  contenedorOl.innerHTML = "";
+  listaPasos.slice(0, 4).forEach((paso, index) => {
+    const li = document.createElement("li");
+    li.className = "step-card-item";
+    li.innerHTML = `
+      <span class="step-number-badge" aria-hidden="true">${index + 1}</span>
+      <div class="step-card-body">
+        <h3 class="step-card-title">${paso.titulo}</h3>
+        <p class="step-card-detail">${paso.detalle}</p>
+      </div>
+    `;
+    contenedorOl.appendChild(li);
+  });
+}
+
+    // ==================== ESTADO DE SESIÓN ====================
+    const state = {
+      codigoSesion: null,
+      idioma: "es",
+      consentimientoVoz: false,
+      letraGrande: false,
+      isRecording: false,
+      ultimoFaqCodigo: null,
+      ultimoTextoRespuesta: "",
+      velocidadAudio: "normal",
+      docsPorPasoActual: [],
+      speechTimer: null,
+      recognition: null,
+    };
+
+    const dom = {
+      views: {
+        inicio: document.getElementById("viewInicio"),
+        consentimiento: document.getElementById("viewConsentimiento"),
+        voz: document.getElementById("viewVoz"),
+        categorias: document.getElementById("viewCategorias"),
+        subtemas: document.getElementById("viewSubtemas"),
+        respuesta: document.getElementById("viewRespuesta"),
+        facilitador: document.getElementById("viewFacilitador"),
+        encuesta: document.getElementById("viewEncuesta"),
+        despedida: document.getElementById("viewDespedida"),
+      },
+      headerLangSwitch: document.getElementById("headerLangSwitch"),
+      btnTopEs: document.getElementById("btnTopEs"),
+      btnTopQvw: document.getElementById("btnTopQvw"),
+      btnTextoGrande: document.getElementById("btnTextoGrande"),
+      lblTextoGrande: document.getElementById("lblTextoGrande"),
+      btnInicioEs: document.getElementById("btnInicioEs"),
+      btnInicioQvw: document.getElementById("btnInicioQvw"),
+      headingConsent: document.getElementById("headingConsent"),
+      consentStepsList: document.getElementById("consentStepsList"),
+      btnElegirVoz: document.getElementById("btnElegirVoz"),
+      btnElegirTactil: document.getElementById("btnElegirTactil"),
+      lblBtnHablar: document.getElementById("lblBtnHablar"),
+      lblBtnTocar: document.getElementById("lblBtnTocar"),
+      headingVoz: document.getElementById("headingVoz"),
+      btnCapturarVoz: document.getElementById("btnCapturarVoz"),
+      lblEstadoBotonMic: document.getElementById("lblEstadoBotonMic"),
+      lblEstadoGrabacion: document.getElementById("lblEstadoGrabacion"),
+      btnCambiarATemas: document.getElementById("btnCambiarATemas"),
+      lblVerTemas: document.getElementById("lblVerTemas"),
+      headingCategorias: document.getElementById("headingCategorias"),
+      btnIrAVoz: document.getElementById("btnIrAVoz"),
+      lblIrAVoz: document.getElementById("lblIrAVoz"),
+      headingSubtemas: document.getElementById("headingSubtemas"),
+      contenedorSubtemas: document.getElementById("contenedorSubtemas"),
+      btnVolverATemas: document.getElementById("btnVolverATemas"),
+      lblAtrasTemas: document.getElementById("lblAtrasTemas"),
+      headingRespuesta: document.getElementById("headingRespuesta"),
+      answerVisualLayout: document.getElementById("answerVisualLayout"),
+      answerStepsList: document.getElementById("answerStepsList"),
+      docVisualStage: document.getElementById("docVisualStage"),
+      lblDocVisualKicker: document.getElementById("lblDocVisualKicker"),
+      docVisualSvgSlot: document.getElementById("docVisualSvgSlot"),
+      docVisualCaption: document.getElementById("docVisualCaption"),
+      tupaDocumentBox: document.getElementById("tupaDocumentBox"),
+      lblTupaBadge: document.getElementById("lblTupaBadge"),
+      tupaDocText: document.getElementById("tupaDocText"),
+      btnRepetirAudio: document.getElementById("btnRepetirAudio"),
+      lblRepetirAudio: document.getElementById("lblRepetirAudio"),
+      btnHablarLento: document.getElementById("btnHablarLento"),
+      lblHablarLento: document.getElementById("lblHablarLento"),
+      btnMicEnRespuesta: document.getElementById("btnMicEnRespuesta"),
+      lblMicEnRespuesta: document.getElementById("lblMicEnRespuesta"),
+      btnIrACalificar: document.getElementById("btnIrACalificar"),
+      lblTerminarAtencion: document.getElementById("lblTerminarAtencion"),
+      headingFacilitador: document.getElementById("headingFacilitador"),
+      facilitatorStepsList: document.getElementById("facilitatorStepsList"),
+      btnVerTemasDesdeFacilitador: document.getElementById("btnVerTemasDesdeFacilitador"),
+      lblVerTemasFacilitador: document.getElementById("lblVerTemasFacilitador"),
+      headingEncuesta: document.getElementById("headingEncuesta"),
+      subEncuesta: document.getElementById("subEncuesta"),
+      btnVotoSi: document.getElementById("btnVotoSi"),
+      lblVotoSi: document.getElementById("lblVotoSi"),
+      btnVotoNo: document.getElementById("btnVotoNo"),
+      lblVotoNo: document.getElementById("lblVotoNo"),
+      safetyFooter: document.getElementById("safetyFooter"),
+      btnVolverInicio: document.getElementById("btnVolverInicio"),
+      lblVolverInicio: document.getElementById("lblVolverInicio"),
+      btnPedirAyudaPersona: document.getElementById("btnPedirAyudaPersona"),
+      lblPedirAyuda: document.getElementById("lblPedirAyuda"),
+    };
+
+    // ==================== MOTOR NLU LOCAL + BÚSQUEDA TUPA ====================
+    function normalizarTexto(txt) {
+      return (txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9ñ\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function trigramas(str) {
+      const padded = ` ${str} `;
+      const set = new Set();
+      for (let i = 0; i <= padded.length - 3; i++) {
+        set.add(padded.slice(i, i + 3));
+      }
+      return set;
+    }
+
+    function similitudJaccard(a, b) {
+      const sa = trigramas(a);
+      const sb = trigramas(b);
+      if (!sa.size || !sb.size) return 0;
+      let inter = 0;
+      sa.forEach((t) => { if (sb.has(t)) inter++; });
+      return inter / (sa.size + sb.size - inter);
+    }
+
+    function clasificarConsultaLocal(pregunta, idioma) {
+      const q = normalizarTexto(pregunta);
+      const alertas = ["fiebre", "dolor", "sangrado", "emergencia", "urgencia", "nanay", "yawar"];
+      if (alertas.some((w) => q.includes(w))) {
+        return { resultado: "derivada", categoria_detectada: "fuera_alcance_clinico" };
+      }
+
+      let mejorFaq = null;
+      let mejorScore = 0;
+      for (const f of FAQS_OFFLINE) {
+        const titulo = idioma === "qvw" ? f.titulo_qvw : f.titulo_es;
+        const ejemplos = idioma === "qvw" ? f.frases_ejemplo_qvw : f.frases_ejemplo_es;
+        for (const ej of [titulo, ...ejemplos]) {
+          const sc = similitudJaccard(q, normalizarTexto(ej));
+          if (sc > mejorScore) {
+            mejorScore = sc;
+            mejorFaq = f;
+          }
+        }
+      }
+
+      if (mejorFaq && mejorScore >= 0.24) {
+        return {
+          resultado: "resuelta",
+          faq_codigo: mejorFaq.codigo,
+          categoria_detectada: mejorFaq.categoria,
+          respuesta: idioma === "qvw" ? mejorFaq.respuesta_qvw : mejorFaq.respuesta_es,
+          origen_respuesta: "faq_oficial",
+        };
+      }
+
+      // Búsqueda en TUPA DIRESA Junín embebido
+      const bloquesTupa = TUPA_TEXTO_COMPLETO.split(/\n(?=\d{2}\.\s)/);
+      let mejorBloque = null;
+      let scoreTupa = 0;
+      const palabrasQ = q.split(" ").filter((w) => w.length > 3);
+      for (const b of bloquesTupa) {
+        const bn = normalizarTexto(b);
+        let hits = 0;
+        palabrasQ.forEach((w) => { if (bn.includes(w)) hits++; });
+        const sc = palabrasQ.length ? hits / palabrasQ.length : 0;
+        if (sc > scoreTupa) {
+          scoreTupa = sc;
+          mejorBloque = b.trim();
+        }
+      }
+
+      if (mejorBloque && scoreTupa >= 0.45) {
+        return {
+          resultado: "resuelta",
+          faq_codigo: null,
+          categoria_detectada: "tupa_general",
+          respuesta: mejorBloque,
+          origen_respuesta: "documento_tupa",
+        };
+      }
+
+      return { resultado: "derivada", categoria_detectada: "fuera_alcance" };
+    }
+
+    // ==================== VOZ NATIVA DEL NAVEGADOR (WEB SPEECH API) ====================
+    function detenerVoz() {
+      clearInterval(state.speechTimer);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function hablarTextoConSincronia(texto, velocidad, totalPasos) {
+      detenerVoz();
+      const limpio = (texto || "").replace(/^\[PENDIENTE DE VALIDACIÓN NATIVA\]\s*/i, "").trim();
+      if (!("speechSynthesis" in window) || !limpio) return;
+
+      const utt = new SpeechSynthesisUtterance(limpio);
+      utt.lang = "es-PE";
+      utt.rate = velocidad === "lenta" ? 0.78 : 1.0;
+
+      if (totalPasos > 0) {
+        let pasoIdx = 0;
+        actualizarDocumentoVisualParaPaso(0);
+        const msPorPaso = velocidad === "lenta" ? 4200 : 3200;
+        state.speechTimer = setInterval(() => {
+          pasoIdx++;
+          if (pasoIdx < totalPasos) {
+            actualizarDocumentoVisualParaPaso(pasoIdx);
+          } else {
+            clearInterval(state.speechTimer);
+          }
+        }, msPorPaso);
+      }
+
+      utt.onend = () => {
+        clearInterval(state.speechTimer);
+        actualizarDocumentoVisualParaPaso(-1);
+      };
+      window.speechSynthesis.speak(utt);
+    }
+
+    // ==================== NAVEGACIÓN Y RENDERIZADO ====================
+    function irAVista(claveVista) {
+      Object.entries(dom.views).forEach(([k, sec]) => sec.classList.toggle("active", k === claveVista));
+      const enSesion = claveVista !== "inicio" && claveVista !== "despedida";
+      dom.headerLangSwitch.classList.toggle("hidden", !enSesion);
+      dom.safetyFooter.classList.toggle("hidden", !enSesion);
+    }
+
+    function actualizarTextosBilingues() {
+      const t = UI_COPY[state.idioma];
+      dom.btnTopEs.classList.toggle("active-es", state.idioma === "es");
+      dom.btnTopQvw.classList.toggle("active-qvw", state.idioma === "qvw");
+      dom.lblTextoGrande.textContent = t.textoGrande;
+      dom.headingConsent.textContent = t.headingConsent;
+      pintarTarjetasDePasos(dom.consentStepsList, t.consentPasos);
+      dom.lblBtnHablar.textContent = t.btnHablar;
+      dom.lblBtnTocar.textContent = t.btnTocar;
+      dom.headingVoz.textContent = t.headingVoz;
+      dom.lblEstadoBotonMic.textContent = t.micReposo;
+      dom.lblEstadoGrabacion.textContent = t.guiaVozInicial;
+      dom.lblMicEnRespuesta.textContent = t.micInlineReposo;
+      dom.lblVerTemas.textContent = t.verTemasDesdeVoz;
+      dom.headingCategorias.textContent = t.headingCategorias;
+      document.querySelectorAll(".topic-label").forEach((s) => {
+        const k = s.getAttribute("data-label-key");
+        if (k && t.temas[k]) s.textContent = t.temas[k];
+      });
+      dom.lblIrAVoz.textContent = t.irAVoz;
+      dom.headingSubtemas.textContent = t.headingSubtemas;
+      dom.lblAtrasTemas.textContent = t.atrasTemas;
+      dom.headingRespuesta.textContent = t.headingRespuesta;
+      dom.lblRepetirAudio.textContent = t.repetirAudio;
+      dom.lblHablarLento.textContent = state.velocidadAudio === "lenta" ? t.hablarNormal : t.hablarLento;
+      dom.lblTerminarAtencion.textContent = t.terminarAtencion;
+      dom.headingFacilitador.textContent = t.headingFacilitador;
+      dom.lblVerTemasFacilitador.textContent = t.verTemasDesdeVoz;
+      dom.headingEncuesta.textContent = t.headingEncuesta;
+      dom.subEncuesta.textContent = t.subEncuesta;
+      dom.lblVotoSi.textContent = t.votoSi;
+      dom.lblVotoNo.textContent = t.votoNo;
+      dom.lblVolverInicio.textContent = t.volverInicio;
+      dom.lblPedirAyuda.textContent = t.pedirAyuda;
+    }
+
+    function actualizarDocumentoVisualParaPaso(stepIdx) {
+      const tarjetas = dom.answerStepsList.querySelectorAll(".step-card-item");
+      tarjetas.forEach((li, i) => li.classList.toggle("is-speaking-step", i === stepIdx));
+      if (!state.docsPorPasoActual.some(Boolean)) {
+        dom.answerVisualLayout.classList.remove("has-doc-visual");
+        dom.docVisualStage.classList.add("hidden");
+        return;
+      }
+      dom.answerVisualLayout.classList.add("has-doc-visual");
+      dom.docVisualStage.classList.remove("hidden");
+      const docObj = (stepIdx >= 0 && state.docsPorPasoActual[stepIdx]) || state.docsPorPasoActual.find(Boolean);
+      if (docObj) {
+        dom.lblDocVisualKicker.textContent = state.idioma === "qvw" ? "Qillqa mañakushqa" : "Documento requerido";
+        dom.docVisualSvgSlot.innerHTML = docObj.svg;
+        dom.docVisualCaption.textContent = state.idioma === "qvw" ? docObj.etiquetaQvw : docObj.etiquetaEs;
+      }
+    }
+
+    function mostrarRespuesta(data) {
+      detenerVoz();
+      if (data.resultado === "derivada") {
+        const t = UI_COPY[state.idioma];
+        const pasos = data.categoria_detectada === "fuera_alcance_clinico" ? t.pasosUrgenciaClinica : t.pasosFacilitador;
+        pintarTarjetasDePasos(dom.facilitatorStepsList, pasos);
+        irAVista("facilitador");
+        return;
+      }
+
+      state.ultimoFaqCodigo = data.faq_codigo || null;
+      state.ultimoTextoRespuesta = data.respuesta || "";
+      state.velocidadAudio = state.letraGrande ? "lenta" : "normal";
+
+      let totalPasos = 0;
+      if (data.origen_respuesta === "documento_tupa") {
+        state.docsPorPasoActual = [];
+        actualizarDocumentoVisualParaPaso(-1);
+        dom.answerStepsList.classList.add("hidden");
+        dom.tupaDocumentBox.classList.remove("hidden");
+        dom.lblTupaBadge.textContent = UI_COPY[state.idioma].badgeTupa;
+        dom.tupaDocText.textContent = state.ultimoTextoRespuesta;
+      } else {
+        dom.tupaDocumentBox.classList.add("hidden");
+        dom.answerStepsList.classList.remove("hidden");
+        const pasosCurados = state.ultimoFaqCodigo ? PASOS_ESTRUCTURADOS_FAQ[state.ultimoFaqCodigo]?.[state.idioma] : null;
+        const pasos = pasosCurados || convertirTextoBackendAPasos(state.ultimoTextoRespuesta, state.idioma);
+        totalPasos = pasos.length;
+        state.docsPorPasoActual = mapearDocumentosPorPasos(pasos);
+        pintarTarjetasDePasos(dom.answerStepsList, pasos);
+        dom.answerStepsList.querySelectorAll(".step-card-item").forEach((li, idx) => {
+          li.addEventListener("click", () => { if (state.docsPorPasoActual[idx]) actualizarDocumentoVisualParaPaso(idx); });
+        });
+        actualizarDocumentoVisualParaPaso(0);
+      }
+
+      dom.btnHablarLento.setAttribute("aria-pressed", String(state.velocidadAudio === "lenta"));
+      dom.lblHablarLento.textContent = state.velocidadAudio === "lenta" ? UI_COPY[state.idioma].hablarNormal : UI_COPY[state.idioma].hablarLento;
+      irAVista("respuesta");
+      hablarTextoConSincronia(state.ultimoTextoRespuesta, state.velocidadAudio, totalPasos);
+    }
+
+    function seleccionarTemaTactil(categoria, pagina = 0) {
+      const lista = FAQS_OFFLINE.filter((f) => f.categoria === categoria);
+      const porPagina = 3;
+      const inicio = pagina * porPagina;
+      const visibles = lista.slice(inicio, inicio + porPagina);
+      dom.contenedorSubtemas.innerHTML = "";
+      visibles.forEach((f) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-subtopic-item";
+        const titulo = (state.idioma === "qvw" ? f.titulo_qvw : f.titulo_es).replace("(Pendiente de validación nativa)", "").trim();
+        b.textContent = titulo;
+        b.addEventListener("click", () => mostrarRespuesta({
+          resultado: "resuelta",
+          faq_codigo: f.codigo,
+          respuesta: state.idioma === "qvw" ? f.respuesta_qvw : f.respuesta_es,
+          origen_respuesta: "faq_oficial",
+        }));
+        dom.contenedorSubtemas.appendChild(b);
+      });
+      if (lista.length > inicio + porPagina) {
+        const btnMas = document.createElement("button");
+        btnMas.type = "button";
+        btnMas.className = "btn-action-secondary";
+        btnMas.textContent = state.idioma === "qvw" ? "Askhawan qaway" : "Ver más trámites";
+        btnMas.addEventListener("click", () => seleccionarTemaTactil(categoria, pagina + 1));
+        dom.contenedorSubtemas.appendChild(btnMas);
+      } else if (pagina > 0) {
+        const btnAnt = document.createElement("button");
+        btnAnt.type = "button";
+        btnAnt.className = "btn-action-secondary";
+        btnAnt.textContent = state.idioma === "qvw" ? "Ñawpaqman kutiy" : "Ver trámites anteriores";
+        btnAnt.addEventListener("click", () => seleccionarTemaTactil(categoria, pagina - 1));
+        dom.contenedorSubtemas.appendChild(btnAnt);
+      }
+      irAVista("subtemas");
+    }
+
+    function activarMicrofonoStandalone() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        const consulta = window.prompt("Escribe tu consulta (ej. certificado de discapacidad, sacar cita, registro de título):");
+        if (consulta && consulta.trim().length >= 2) {
+          mostrarRespuesta(clasificarConsultaLocal(consulta, state.idioma));
+        }
+        return;
+      }
+      if (state.isRecording && state.recognition) {
+        state.recognition.stop();
+        return;
+      }
+      detenerVoz();
+      const rec = new SR();
+      rec.lang = "es-PE";
+      rec.interimResults = false;
+      state.recognition = rec;
+      state.isRecording = true;
+      dom.btnCapturarVoz.classList.add("is-listening");
+      dom.btnMicEnRespuesta.classList.add("is-listening");
+      dom.lblEstadoBotonMic.textContent = UI_COPY[state.idioma].micEscuchando;
+      dom.lblMicEnRespuesta.textContent = UI_COPY[state.idioma].micInlineEscuchando;
+      rec.onresult = (ev) => {
+        const texto = ev.results?.[0]?.[0]?.transcript || "";
+        if (texto) mostrarRespuesta(clasificarConsultaLocal(texto, state.idioma));
+      };
+      rec.onend = () => {
+        state.isRecording = false;
+        dom.btnCapturarVoz.classList.remove("is-listening");
+        dom.btnMicEnRespuesta.classList.remove("is-listening");
+        dom.lblEstadoBotonMic.textContent = UI_COPY[state.idioma].micReposo;
+        dom.lblMicEnRespuesta.textContent = UI_COPY[state.idioma].micInlineReposo;
+      };
+      rec.onerror = () => rec.onend();
+      rec.start();
+    }
+
+    function cerrarAtencion(bit) {
+      detenerVoz();
+      try {
+        const logs = JSON.parse(localStorage.getItem("rimay_encuestas") || "[]");
+        logs.push({ codigo: state.codigoSesion, idioma: state.idioma, fue_util: bit, fecha: new Date().toISOString() });
+        localStorage.setItem("rimay_encuestas", JSON.stringify(logs));
+      } catch (_) {}
+      state.codigoSesion = null;
+      if (bit === null) { irAVista("inicio"); return; }
+      irAVista("despedida");
+      setTimeout(() => irAVista("inicio"), 2400);
+    }
+
+    // ==================== EVENTOS ====================
+    dom.btnInicioEs.addEventListener("click", () => {
+      state.codigoSesion = "LOCAL-" + Date.now();
+      state.idioma = "es";
+      actualizarTextosBilingues();
+      irAVista("consentimiento");
+    });
+    dom.btnInicioQvw.addEventListener("click", () => {
+      state.codigoSesion = "LOCAL-" + Date.now();
+      state.idioma = "qvw";
+      actualizarTextosBilingues();
+      irAVista("consentimiento");
+    });
+    dom.btnTopEs.addEventListener("click", () => {
+      state.idioma = "es";
+      actualizarTextosBilingues();
+      if (dom.views.respuesta.classList.contains("active") && state.ultimoFaqCodigo) {
+        const f = FAQS_OFFLINE.find((x) => x.codigo === state.ultimoFaqCodigo);
+        if (f) mostrarRespuesta({ resultado: "resuelta", faq_codigo: f.codigo, respuesta: f.respuesta_es, origen_respuesta: "faq_oficial" });
+      }
+    });
+    dom.btnTopQvw.addEventListener("click", () => {
+      state.idioma = "qvw";
+      actualizarTextosBilingues();
+      if (dom.views.respuesta.classList.contains("active") && state.ultimoFaqCodigo) {
+        const f = FAQS_OFFLINE.find((x) => x.codigo === state.ultimoFaqCodigo);
+        if (f) mostrarRespuesta({ resultado: "resuelta", faq_codigo: f.codigo, respuesta: f.respuesta_qvw, origen_respuesta: "faq_oficial" });
+      }
+    });
+    dom.btnTextoGrande.addEventListener("click", () => {
+      state.letraGrande = !state.letraGrande;
+      document.body.classList.toggle("large-text-mode", state.letraGrande);
+      dom.btnTextoGrande.setAttribute("aria-pressed", String(state.letraGrande));
+    });
+    dom.btnElegirVoz.addEventListener("click", () => { state.consentimientoVoz = true; irAVista("voz"); });
+    dom.btnElegirTactil.addEventListener("click", () => { state.consentimientoVoz = false; irAVista("categorias"); });
+    dom.btnCapturarVoz.addEventListener("click", activarMicrofonoStandalone);
+    dom.btnMicEnRespuesta.addEventListener("click", activarMicrofonoStandalone);
+    dom.btnCambiarATemas.addEventListener("click", () => irAVista("categorias"));
+    dom.btnIrAVoz.addEventListener("click", () => irAVista("voz"));
+    dom.btnVolverATemas.addEventListener("click", () => irAVista("categorias"));
+    document.querySelectorAll(".btn-topic-card").forEach((b) => {
+      b.addEventListener("click", () => seleccionarTemaTactil(b.getAttribute("data-category")));
+    });
+    dom.btnRepetirAudio.addEventListener("click", () => hablarTextoConSincronia(state.ultimoTextoRespuesta, state.velocidadAudio, state.docsPorPasoActual.length));
+    dom.btnHablarLento.addEventListener("click", () => {
+      state.velocidadAudio = state.velocidadAudio === "lenta" ? "normal" : "lenta";
+      dom.btnHablarLento.setAttribute("aria-pressed", String(state.velocidadAudio === "lenta"));
+      dom.lblHablarLento.textContent = state.velocidadAudio === "lenta" ? UI_COPY[state.idioma].hablarNormal : UI_COPY[state.idioma].hablarLento;
+      hablarTextoConSincronia(state.ultimoTextoRespuesta, state.velocidadAudio, state.docsPorPasoActual.length);
+    });
+    dom.btnIrACalificar.addEventListener("click", () => { detenerVoz(); irAVista("encuesta"); });
+    dom.btnVerTemasDesdeFacilitador.addEventListener("click", () => irAVista("categorias"));
+    dom.btnVotoSi.addEventListener("click", () => cerrarAtencion(1));
+    dom.btnVotoNo.addEventListener("click", () => cerrarAtencion(0));
+    dom.btnVolverInicio.addEventListener("click", () => cerrarAtencion(null));
+    dom.btnPedirAyudaPersona.addEventListener("click", () => mostrarRespuesta({ resultado: "derivada", categoria_detectada: "ayuda_humana" }));
+
+    actualizarTextosBilingues();
+  })();
+  </script>
+</body>
+</html>

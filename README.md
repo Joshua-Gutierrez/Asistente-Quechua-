@@ -39,8 +39,19 @@ Rimay/
 │   ├── requirements.txt             # Fase 1: API + BD + NLU ligero (Python 3.11)
 │   └── requirements-ai-fase2.txt    # Fase 2: ASR (MMS qvw / Faster-Whisper int8) + TTS en CPU
 ├── data/
-│   └── audios_faq/                  # Audios institucionales .wav pregrabados (Fase 2)
-├── frontend/                        # Reservado Fase 3: Web App Modo Kiosco Pantalla Completa
+│   ├── audios_faq/                  # Audios institucionales .wav pregrabados
+│   └── tupa_diresa_junin.txt        # Catálogo completo TUPA (55 procedimientos DIRESA Junín)
+├── frontend/                        # Arquitectura Modular ES Nativa (sin npm/bundler, 100 % offline)
+│   ├── index.html                   # Shell accesible (cabecera, vistas lineales, salidas seguras)
+│   ├── styles/
+│   │   ├── tokens.css               # Variables WCAG AAA (>= 7:1) y escalado accesible
+│   │   ├── layout.css               # Estructura 100dvh sin recortes ni desbordamiento
+│   │   └── components.css           # Botones táctiles 64-80px, tarjetas <ol>, caja TUPA
+│   └── src/
+│       ├── main.js                  # Orquestador de vistas y eventos del kiosco
+│       ├── core/                    # state.js, api.js, kioskLock.js
+│       ├── data/                    # i18n.js (es/qvw) y faqsSteps.js (pasos curados)
+│       └── modules/                 # audioPlayer.js, voiceRecorder.js, stepRenderer.js
 ├── scripts/
 │   └── iniciar_kiosco_pantalla_completa.ps1  # Lanzador MS Edge --kiosk bloqueado en Windows 10/11
 ├── docker-compose.yml               # Solo MySQL 8.0 con volumen persistente y mem_limit: 512m

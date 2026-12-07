@@ -19,3 +19,6 @@ cryptography==44.0.0  # Requerido por PyMySQL para autenticación caching_sha2_p
 # Motor NLU Determinista (< 20 MB en RAM, sin LLM pesado)
 numpy==1.26.4
 scikit-learn==1.5.2
+
+# Motor Conversacional Híbrido Opcional (Gemini API + fallback automático a TF-IDF offline)
+google-genai>=3.5.0

@@ -21,7 +21,9 @@ from app.schemas.kiosk import (
     IniciarSesionRequest,
     IniciarSesionResponse,
     OpcionTactilFaq,
+    PasoVisualSchema,
 )
+from app.services.gemini_service import resolver_consulta_hibrida
 from app.services.nlu_service import MENSAJES_SISTEMA, nlu_engine
 
 router = APIRouter(prefix="/api", tags=["Kiosco Rimay"])
@@ -228,6 +230,11 @@ def consultar_texto(
     )
     categoria_detectada: Optional[str] = None
     es_clinica: bool = False
+    resuelto_por_nlu: bool = False
+    respuesta_custom: Optional[str] = None
+    pasos_estructurados: List[PasoVisualSchema] = []
+    motor_nlu_usado: str = "tactil_directo"
+    origen_respuesta: str = "faq_oficial"
 
     # Ruta A: Selección directa por botón táctil (confianza 1.0)
     if payload.faq_codigo_tactil:
@@ -242,38 +249,57 @@ def consultar_texto(
         if faq_encontrada:
             confianza = 1.0
             categoria_detectada = faq_encontrada.categoria
+            resuelto_por_nlu = True
 
-    # Ruta B: Clasificación NLU determinista (TF-IDF char_wb + coseno)
-    if not faq_encontrada:
-        res_nlu = nlu_engine.clasificar(
+    # Ruta B: Clasificación Híbrida (Gemini Interactions API -> fallback TF-IDF local)
+    if not resuelto_por_nlu:
+        res_hibrido = resolver_consulta_hibrida(
             db=db,
-            pregunta=pregunta_segura,
+            codigo_sesion=sesion.codigo_sesion,
+            pregunta_segura=pregunta_segura,
             idioma=payload.idioma,
         )
-        faq_encontrada = res_nlu.faq
-        confianza = res_nlu.confianza
-        umbral = res_nlu.umbral_aplicado
-        categoria_detectada = res_nlu.categoria_detectada
-        es_clinica = res_nlu.es_alerta_clinica
+        resuelto_por_nlu = res_hibrido["resuelto"]
+        es_clinica = res_hibrido["es_clinica"]
+        faq_encontrada = res_hibrido["faq"]
+        categoria_detectada = res_hibrido["categoria_detectada"]
+        confianza = res_hibrido["confianza"]
+        umbral = res_hibrido["umbral"]
+        respuesta_custom = res_hibrido["respuesta_custom"]
+        pasos_estructurados = [
+            PasoVisualSchema(**p) for p in res_hibrido["pasos_estructurados"]
+        ]
+        motor_nlu_usado = res_hibrido["motor_nlu_usado"]
+        origen_respuesta = res_hibrido.get("origen_respuesta", "faq_oficial")
 
     opciones_sugeridas: List[OpcionTactilFaq] = []
 
-    if faq_encontrada:
-        respuesta_texto = (
-            faq_encontrada.respuesta_es
-            if payload.idioma == "es"
-            else faq_encontrada.respuesta_qvw
-        )
+    if resuelto_por_nlu:
+        if respuesta_custom:
+            respuesta_texto = respuesta_custom
+        elif faq_encontrada:
+            respuesta_texto = (
+                faq_encontrada.respuesta_es
+                if payload.idioma == "es"
+                else faq_encontrada.respuesta_qvw
+            )
+        else:
+            respuesta_texto = MENSAJES_SISTEMA[payload.idioma]["baja_confianza"]
+
         estado_val = (
             "validado_es"
             if payload.idioma == "es"
-            else faq_encontrada.estado_validacion_qvw
+            else (
+                faq_encontrada.estado_validacion_qvw
+                if faq_encontrada
+                else "pendiente_validacion_nativa"
+            )
         )
         resultado = "resuelta"
         requirio_facilitador = False
         sesion.intentos_fallidos_voz = 0
-        faq_codigo = faq_encontrada.codigo
-        faq_id = faq_encontrada.id
+        faq_codigo = faq_encontrada.codigo if faq_encontrada else None
+        faq_id = faq_encontrada.id if faq_encontrada else None
 
     elif es_clinica:
         respuesta_texto = MENSAJES_SISTEMA[payload.idioma]["alerta_clinica"]
@@ -325,7 +351,7 @@ def consultar_texto(
         confianza_nlu=confianza,
         tiempo_atencion_segundos=tiempo_atencion_seg,
         duracion_procesamiento_ms=duracion_ms,
-        intentos=max(1, sesion.intentos_fallidos_voz if not faq_encontrada else 1),
+        intentos=max(1, sesion.intentos_fallidos_voz if not resuelto_por_nlu else 1),
         resultado=resultado,
         requirio_facilitador=requirio_facilitador,
     )
@@ -349,6 +375,9 @@ def consultar_texto(
         tiempo_atencion_segundos=tiempo_atencion_seg,
         fecha_hora_consulta=ahora,
         estado_validacion_texto=estado_val,
+        motor_nlu_usado=motor_nlu_usado,
+        origen_respuesta=origen_respuesta,
+        pasos_estructurados=pasos_estructurados,
         opciones_tactiles_sugeridas=opciones_sugeridas,
     )
 

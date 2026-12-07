@@ -334,6 +334,186 @@ FAQS_INICIALES = [
         ),
         "estado_validacion_qvw": "pendiente_validacion_nativa",
     },
+    {
+        "codigo": "DOC_03",
+        "categoria": "documentos",
+        "titulo_es": "Certificado de Salud (requisitos, costo y plazo)",
+        "titulo_qvw": "Certificado de Salud mañakuy (Pendiente de validación nativa)",
+        "frases_ejemplo_es": [
+            "como saco un certificado de salud",
+            "requisitos para certificado de salud",
+            "cuanto cuesta el certificado de salud",
+            "necesito certificado medico de buena salud para trabajo o estudio",
+            "en cuantos dias entregan el certificado de salud",
+        ],
+        "frases_ejemplo_qvw": [
+            "imanuytaq certificado de saludta urquu",
+            "certificado de salud mañakuykuna",
+            "ayka qullqitaq certificado de saludpaq",
+            "allin kayniymanta certificado munaa",
+        ],
+        "respuesta_es": (
+            "Para tramitar el Certificado de Salud (TUPA N.° 49): "
+            "1) Presente una solicitud según modelo del titular o representante legal en Trámite Documentario. "
+            "2) Adjunte la boleta de depósito o pago por derecho de trámite de S/. 25.97. "
+            "3) El plazo de entrega es de hasta 05 días hábiles."
+        ),
+        "respuesta_qvw": (
+            "[PENDIENTE DE VALIDACIÓN NATIVA] Certificado de Saludta urqunapaqqa (TUPA 49): "
+            "1) Trámite Documentariochaw solicitudta churay. "
+            "2) S/. 25.97 qullqi pagashqayki boletata churay. "
+            "3) Pichqa (05) punchaw ukuchawmi qushunki."
+        ),
+        "estado_validacion_qvw": "pendiente_validacion_nativa",
+    },
+    {
+        "codigo": "DOC_04",
+        "categoria": "documentos",
+        "titulo_es": "Constancia de Atención (requisitos, costo y plazo)",
+        "titulo_qvw": "Constancia de Atención mañakuy (Pendiente de validación nativa)",
+        "frases_ejemplo_es": [
+            "como pido una constancia de atencion",
+            "constancia de haberme atendido en el centro de salud",
+            "cuanto cuesta la constancia de atencion",
+            "justificante o constancia de atencion medica",
+        ],
+        "frases_ejemplo_qvw": [
+            "imanuytaq constancia de atencionta urquu",
+            "hampichikushqaymanta constanciata munaa",
+            "ayka qullqitaq constancia de atencionpaq",
+        ],
+        "respuesta_es": (
+            "Para solicitar una Constancia de Atención (TUPA N.° 50): "
+            "1) Presente una solicitud según modelo del titular o representante legal en Trámite Documentario. "
+            "2) Adjunte la boleta de pago por derecho de trámite de S/. 16.53. "
+            "3) Se resuelve en un plazo de 02 días hábiles."
+        ),
+        "respuesta_qvw": (
+            "[PENDIENTE DE VALIDACIÓN NATIVA] Constancia de Atenciónta mañakunapaqqa (TUPA 50): "
+            "1) Trámite Documentariochaw solicitudta churay. "
+            "2) S/. 16.53 qullqi pagashqayki boletata apamuy. "
+            "3) Ishkay (02) punchaw ukuchawmi lluqsin."
+        ),
+        "estado_validacion_qvw": "pendiente_validacion_nativa",
+    },
+    {
+        "codigo": "DOC_05",
+        "categoria": "documentos",
+        "titulo_es": "Copia de Historia Clínica o Epicrisis",
+        "titulo_qvw": "Historia Clínica copia icha Epicrisis mañakuy (Pendiente de validación nativa)",
+        "frases_ejemplo_es": [
+            "como pido copia de mi historia clinica",
+            "necesito una copia de mi epicrisis",
+            "cuanto cuesta pedir copia de historia clinica",
+            "requisitos para copia de historia clinica",
+        ],
+        "frases_ejemplo_qvw": [
+            "imanuytaq historia clinicaypa copiantam urquu",
+            "epicrisis copiatam munaa",
+            "historia clinica copia ayka qullqitaq",
+        ],
+        "respuesta_es": (
+            "Para solicitar Copia de Historia Clínica o Epicrisis (TUPA N.° 51): "
+            "1) Presente una solicitud según modelo del titular o representante legal en Trámite Documentario. "
+            "2) Adjunte la boleta de pago por derecho de trámite de S/. 10.98. "
+            "3) El plazo máximo de atención es de 03 días hábiles."
+        ),
+        "respuesta_qvw": (
+            "[PENDIENTE DE VALIDACIÓN NATIVA] Historia Clínica copiaman icha Epicrisisman mañakunapaqqa (TUPA 51): "
+            "1) Trámite Documentariochaw solicitudta churay. "
+            "2) S/. 10.98 qullqi pagashqayki boletata apamuy. "
+            "3) Kimsa (03) punchaw ukuchawmi qushunki."
+        ),
+        "estado_validacion_qvw": "pendiente_validacion_nativa",
+    },
+    {
+        "codigo": "DOC_06",
+        "categoria": "documentos",
+        "titulo_es": "Certificado de Discapacidad (trámite gratuito)",
+        "titulo_qvw": "Certificado de Discapacidad mana qullqillapaq (Pendiente de validación nativa)",
+        "frases_ejemplo_es": [
+            "como tramito el certificado de discapacidad",
+            "cuanto cuesta el certificado de discapacidad",
+            "requisitos para certificado de discapacidad",
+            "donde pido certificado de discapacidad",
+        ],
+        "frases_ejemplo_qvw": [
+            "imanuytaq certificado de discapacidadta urquu",
+            "certificado de discapacidad qullqiyuqchu",
+            "discapacidad certificadopaq requisitos",
+        ],
+        "respuesta_es": (
+            "Para tramitar el Certificado de Discapacidad (TUPA N.° 53): "
+            "1) El trámite es totalmente gratuito. "
+            "2) Presente su solicitud según modelo del titular o representante legal en Trámite Documentario. "
+            "3) El plazo de resolución es de 15 días hábiles."
+        ),
+        "respuesta_qvw": (
+            "[PENDIENTE DE VALIDACIÓN NATIVA] Certificado de Discapacidadta mañakunapaqqa (TUPA 53): "
+            "1) Kay trámiteqa mana qullqillapaqmi (gratuito). "
+            "2) Trámite Documentariochaw solicitudta churay. "
+            "3) Chunka pichqayuq (15) punchaw ukuchawmi qushunki."
+        ),
+        "estado_validacion_qvw": "pendiente_validacion_nativa",
+    },
+    {
+        "codigo": "DOC_07",
+        "categoria": "documentos",
+        "titulo_es": "Certificado de Salud Mental o Informe Psicológico",
+        "titulo_qvw": "Salud Mental certificado icha Informe Psicológico (Pendiente de validación nativa)",
+        "frases_ejemplo_es": [
+            "como saco un certificado de salud mental",
+            "requisitos para informe psicologico",
+            "cuanto cuesta el certificado de salud mental o informe psicologico",
+            "necesito certificado psicologico",
+        ],
+        "frases_ejemplo_qvw": [
+            "imanuytaq certificado de salud mentalta urquu",
+            "informe psicologico mañakuy",
+            "salud mental certificado ayka qullqitaq",
+        ],
+        "respuesta_es": (
+            "Para tramitar Certificado de Salud Mental (TUPA N.° 54) o Informe Psicológico (TUPA N.° 55): "
+            "1) Presente solicitud según modelo del titular o representante legal en Trámite Documentario. "
+            "2) Adjunte boleta de pago: S/. 26.04 para Certificado de Salud Mental (05 días hábiles) o S/. 26.08 para Informe Psicológico (02 días hábiles)."
+        ),
+        "respuesta_qvw": (
+            "[PENDIENTE DE VALIDACIÓN NATIVA] Salud Mental certificadopaq (TUPA 54) icha Informe Psicológicopaq (TUPA 55): "
+            "1) Trámite Documentariochaw solicitudta churay. "
+            "2) Boleta de pagota apamuy: S/. 26.04 Salud Mentalpaq (05 punchaw) icha S/. 26.08 Informe Psicológicopaq (02 punchaw)."
+        ),
+        "estado_validacion_qvw": "pendiente_validacion_nativa",
+    },
+    {
+        "codigo": "DOC_08",
+        "categoria": "documentos",
+        "titulo_es": "Informe Médico, Psicosomático u Odontológico",
+        "titulo_qvw": "Informe Médico, Psicosomático icha Odontológico (Pendiente de validación nativa)",
+        "frases_ejemplo_es": [
+            "como solicito un informe medico",
+            "requisitos para informe psicosomatico u odontologico",
+            "cuanto cuesta el informe medico",
+            "donde pido informe odontologico",
+        ],
+        "frases_ejemplo_qvw": [
+            "imanuytaq informe medicota urquu",
+            "informe odontologico mañakuy",
+            "informe psicosomatico ayka qullqitaq",
+        ],
+        "respuesta_es": (
+            "Para solicitar un Informe Médico, Psicosomático, Psicológico u Odontológico (TUPA N.° 52): "
+            "1) Presente su solicitud según modelo del titular o representante legal en Trámite Documentario. "
+            "2) Adjunte boleta de pago por derecho de trámite de S/. 25.05. "
+            "3) Se atiende en un plazo de 03 días hábiles."
+        ),
+        "respuesta_qvw": (
+            "[PENDIENTE DE VALIDACIÓN NATIVA] Informe Médico, Psicosomático icha Odontológicota mañakunapaqqa (TUPA 52): "
+            "1) Trámite Documentariochaw solicitudta churay. "
+            "2) S/. 25.05 qullqi pagashqayki boletata apamuy. "
+            "3) Kimsa (03) punchaw ukuchawmi qushunki."
+        ),
+        "estado_validacion_qvw": "pendiente_validacion_nativa",
+    },
     # =========================================================================
     # 5. SIS — SEGURO INTEGRAL DE SALUD (2 FAQs)
     # =========================================================================

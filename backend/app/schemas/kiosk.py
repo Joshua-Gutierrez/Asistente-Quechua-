@@ -59,6 +59,11 @@ class OpcionTactilFaq(BaseModel):
     titulo: str
 
 
+class PasoVisualSchema(BaseModel):
+    titulo: str
+    detalle: str
+
+
 class ConsultarTextoRequest(BaseModel):
     codigo_sesion: str = Field(
         ...,
@@ -107,6 +112,9 @@ class ConsultarTextoResponse(BaseModel):
     tiempo_atencion_segundos: int
     fecha_hora_consulta: datetime
     estado_validacion_texto: str
+    motor_nlu_usado: str = "tfidf_local"
+    origen_respuesta: str = "faq_oficial"
+    pasos_estructurados: List[PasoVisualSchema] = Field(default_factory=list)
     opciones_tactiles_sugeridas: List[OpcionTactilFaq] = Field(default_factory=list)
 
 
@@ -170,6 +178,9 @@ class ConsultarVozResponse(BaseModel):
     latencia_total_ms: int
     hubo_cambio_modelo_ram: bool
     estado_validacion_texto: str
+    motor_nlu_usado: str = "tfidf_local"
+    origen_respuesta: str = "faq_oficial"
+    pasos_estructurados: List[PasoVisualSchema] = Field(default_factory=list)
     opciones_tactiles_sugeridas: List[OpcionTactilFaq] = Field(default_factory=list)
     audio_wav_base64: Optional[str] = Field(
         default=None,

@@ -1,0 +1,506 @@
+/* ==========================================================================
+   Rimay — Componentes del Rediseño (Tarjetas con acento, Paso Único, SVG, Voz)
+   ========================================================================== */
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.big-btn {
+  min-height: 82px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 0.7rem 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: left;
+  font-weight: 700;
+  font-size: 1.05rem;
+  box-shadow: var(--sh);
+  transition: transform 0.1s, box-shadow 0.1s;
+  position: relative;
+  color: var(--ink);
+}
+
+.big-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 1px 3px rgba(12, 34, 56, 0.2);
+}
+
+.big-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  border-radius: 0 0 20px 20px;
+  background: var(--c, var(--blue));
+}
+
+.big-btn > span:not(.ico) {
+  flex: 1;
+}
+
+.big-btn small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--ink2);
+  margin-top: 0.12rem;
+}
+
+.ico {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--c, var(--blue)) 15%, var(--card));
+  display: grid;
+  place-items: center;
+}
+
+.ico svg {
+  width: 38px;
+  height: 38px;
+  stroke: var(--c, var(--blue));
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero {
+  display: flex;
+  justify-content: center;
+}
+
+.hero svg {
+  width: min(100%, 300px);
+  height: auto;
+}
+
+.lang {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  min-height: 168px;
+  gap: 0.45rem;
+  font-size: 1.35rem;
+}
+
+.lang .ico {
+  width: 78px;
+  height: 78px;
+}
+
+.lang .ico svg {
+  width: 46px;
+  height: 46px;
+}
+
+.lang small {
+  font-size: 0.78rem;
+}
+
+.tile {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  min-height: 128px;
+  gap: 0.45rem;
+}
+
+.tile.voice {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: flex-start;
+  min-height: 92px;
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  color: #ffffff;
+  border: 0;
+  text-align: left;
+  --c: #7fd0ff;
+}
+
+.tile.voice small {
+  color: #d6e9fb;
+}
+
+.tile.voice .ico {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.tile.voice .ico svg {
+  stroke: #ffffff;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.list .big-btn {
+  min-height: 80px;
+  padding-right: 2.6rem;
+}
+
+.list .big-btn::before {
+  content: "›";
+  position: absolute;
+  right: 1.1rem;
+  font-size: 2rem;
+  color: var(--ink2);
+  font-weight: 400;
+}
+
+/* ==================== TARJETA DE PASO ÚNICO + DOCUMENTO VISUAL ==================== */
+.dots {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.dots i.on {
+  background: var(--c, var(--blue));
+  width: 42px;
+  border-radius: 9px;
+}
+
+.answer-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+  align-items: stretch;
+}
+
+.answer-split.has-doc {
+  grid-template-columns: 1.55fr 1fr;
+}
+
+.step {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 1.05rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  box-shadow: var(--sh);
+  border-left: 10px solid var(--c, var(--blue));
+}
+
+.kick {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--c, var(--blue));
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--c, var(--blue));
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.step h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  color: var(--ink);
+}
+
+.step p {
+  font-size: 1.12rem;
+  color: var(--ink);
+}
+
+.chip,
+.data-chip {
+  background: var(--chip);
+  padding: 0.04em 0.35em;
+  border-radius: 8px;
+  font-weight: 700;
+  color: var(--navy);
+  box-decoration-break: clone;
+}
+
+.doc-visual-card {
+  background: var(--card);
+  border-radius: 22px;
+  border: 2px solid var(--line);
+  padding: 0.9rem;
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.doc-visual-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--chip);
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+}
+
+.doc-visual-svg svg {
+  width: min(100%, 155px);
+  height: auto;
+  display: block;
+}
+
+.doc-visual-caption {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tupa-box {
+  background: var(--card);
+  border-radius: 22px;
+  border-left: 10px solid var(--blue);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tupa-text {
+  font-size: 1.05rem;
+  color: var(--ink);
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+/* ==================== CONTROLES DE ACCIÓN (.cta) ==================== */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.cta {
+  min-height: 68px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #1b78cd, var(--blue));
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 6px 14px rgba(19, 102, 179, 0.28);
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.cta svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.cta.ghost {
+  background: var(--card);
+  color: var(--blue-d);
+  border: 2px solid var(--blue);
+  box-shadow: var(--sh);
+}
+
+.cta.ghost[aria-pressed="true"] {
+  background: var(--amber);
+  border-color: var(--amber-border);
+  color: var(--amber-ink);
+}
+
+.cta.is-listening {
+  background: linear-gradient(180deg, #dc2626, var(--red));
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.cta[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ==================== BARRA INFERIOR (<nav>) ==================== */
+nav.kiosk-nav button {
+  min-height: 66px;
+  padding: 0.45rem 0.8rem;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+
+nav.kiosk-nav svg {
+  width: 28px;
+  height: 28px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+nav.kiosk-nav .help {
+  background: var(--amber);
+  color: var(--amber-ink);
+  border: 2px solid var(--amber-border);
+  line-height: 1.15;
+  text-align: left;
+}
+
+nav.kiosk-nav button:active {
+  transform: scale(0.97);
+}
+
+nav.kiosk-nav button[disabled] {
+  opacity: 0.35;
+}
+
+/* ==================== ANILLO DE VOZ Y MODALES ==================== */
+.ring {
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+}
+
+.ring.is-listening {
+  background: linear-gradient(135deg, #991b1b, #dc2626);
+  animation: p 1.6s infinite;
+}
+
+.ring svg {
+  width: 72px;
+  height: 72px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+@keyframes p {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 46px rgba(220, 38, 38, 0);
+  }
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 22, 38, 0.72);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  z-index: 20;
+}
+
+.modal-box {
+  background: var(--card);
+  border-radius: 26px;
+  padding: 1.5rem;
+  max-width: 680px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.busy-spinner {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+  border: 5px solid var(--line);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .grid2.keep {
+    grid-template-columns: 1fr;
+  }
+
+  .answer-split.has-doc,
+  .row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .tile {
+    min-height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring.is-listening,
+  .busy-spinner {
+    animation: none;
+  }
+}

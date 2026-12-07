@@ -24,11 +24,13 @@ from app.schemas.kiosk import (
     ConsultarVozResponse,
     IdiomaType,
     OpcionTactilFaq,
+    PasoVisualSchema,
     SintetizarTTSRequest,
     VelocidadVozType,
 )
 from app.services.asr_service import asr_manager, obtener_consumo_ram_mb
 from app.services.audio_utils import resolver_ejecutable_ffmpeg
+from app.services.gemini_service import resolver_consulta_hibrida
 from app.services.nlu_service import MENSAJES_SISTEMA, nlu_engine
 from app.services.tts_service import ResultadoTTS, tts_manager
 
@@ -257,33 +259,63 @@ async def consultar_por_voz(
     confianza = 0.0
     categoria_detectada: Optional[str] = None
     es_clinica = False
+    resuelto_por_nlu = False
+    respuesta_custom: Optional[str] = None
+    pasos_estructurados: List[PasoVisualSchema] = []
+    motor_nlu_usado = "sin_voz"
+    origen_respuesta = "faq_oficial"
 
-    # 4. Clasificación NLU determinista si hubo voz transcrita
+    # 4. Clasificación Híbrida (Gemini Interactions API -> fallback TF-IDF local)
     if texto_asr:
-        res_nlu = nlu_engine.clasificar(db=db, pregunta=pregunta_segura, idioma=idioma)
-        faq_encontrada = res_nlu.faq
-        confianza = res_nlu.confianza
-        umbral = res_nlu.umbral_aplicado
-        categoria_detectada = res_nlu.categoria_detectada
-        es_clinica = res_nlu.es_alerta_clinica
+        res_hibrido = resolver_consulta_hibrida(
+            db=db,
+            codigo_sesion=sesion.codigo_sesion,
+            pregunta_segura=pregunta_segura,
+            idioma=idioma,
+        )
+        resuelto_por_nlu = res_hibrido["resuelto"]
+        es_clinica = res_hibrido["es_clinica"]
+        faq_encontrada = res_hibrido["faq"]
+        categoria_detectada = res_hibrido["categoria_detectada"]
+        confianza = res_hibrido["confianza"]
+        umbral = res_hibrido["umbral"]
+        respuesta_custom = res_hibrido["respuesta_custom"]
+        pasos_estructurados = [
+            PasoVisualSchema(**p) for p in res_hibrido["pasos_estructurados"]
+        ]
+        motor_nlu_usado = res_hibrido["motor_nlu_usado"]
+        origen_respuesta = res_hibrido.get("origen_respuesta", "faq_oficial")
 
     # 5. Reglas de flujo de respuesta (máximo 2 intentos fallidos por voz)
     ruta_pregrabada: Optional[str] = None
-    if faq_encontrada:
-        respuesta_texto = (
-            faq_encontrada.respuesta_es if idioma == "es" else faq_encontrada.respuesta_qvw
-        )
-        ruta_pregrabada = (
-            faq_encontrada.ruta_audio_es if idioma == "es" else faq_encontrada.ruta_audio_qvw
-        )
+    if resuelto_por_nlu:
+        if respuesta_custom:
+            respuesta_texto = respuesta_custom
+        elif faq_encontrada:
+            respuesta_texto = (
+                faq_encontrada.respuesta_es if idioma == "es" else faq_encontrada.respuesta_qvw
+            )
+        else:
+            respuesta_texto = MENSAJES_SISTEMA[idioma]["baja_confianza"]
+
+        if faq_encontrada:
+            ruta_pregrabada = (
+                faq_encontrada.ruta_audio_es if idioma == "es" else faq_encontrada.ruta_audio_qvw
+            )
         estado_val = (
-            "validado_es" if idioma == "es" else faq_encontrada.estado_validacion_qvw
+            "validado_es"
+            if idioma == "es"
+            else (
+                faq_encontrada.estado_validacion_qvw
+                if faq_encontrada
+                else "pendiente_validacion_nativa"
+            )
         )
         resultado = "resuelta"
         requirio_facilitador = False
         sesion.intentos_fallidos_voz = 0
-        faq_codigo = faq_encontrada.codigo
-        faq_id = faq_encontrada.id
+        faq_codigo = faq_encontrada.codigo if faq_encontrada else None
+        faq_id = faq_encontrada.id if faq_encontrada else None
 
     elif es_clinica:
         respuesta_texto = MENSAJES_SISTEMA[idioma]["alerta_clinica"]
@@ -349,7 +381,7 @@ async def consultar_por_voz(
         confianza_nlu=confianza,
         tiempo_atencion_segundos=tiempo_atencion_seg,
         duracion_procesamiento_ms=latencia_total_ms,
-        intentos=max(1, sesion.intentos_fallidos_voz if not faq_encontrada else 1),
+        intentos=max(1, sesion.intentos_fallidos_voz if not resuelto_por_nlu else 1),
         resultado=resultado,
         requirio_facilitador=requirio_facilitador,
     )
@@ -379,6 +411,9 @@ async def consultar_por_voz(
         latencia_total_ms=latencia_total_ms,
         hubo_cambio_modelo_ram=res_asr.hubo_cambio_modelo_ram,
         estado_validacion_texto=estado_val,
+        motor_nlu_usado=motor_nlu_usado,
+        origen_respuesta=origen_respuesta,
+        pasos_estructurados=pasos_estructurados,
         opciones_tactiles_sugeridas=opciones_sugeridas,
         audio_wav_base64=audio_b64,
         fuente_tts=fuente_tts,

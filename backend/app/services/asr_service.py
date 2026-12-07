@@ -216,12 +216,17 @@ class GestorASRLazy:
             with self._lock:
                 if idioma == "es":
                     hubo_cambio = self._cargar_es_unsafe()
+                    prompt_chilca = (
+                        "Centro de Salud de Chilca: sacar cita, cupos del día, horario de atención, "
+                        "Admisión, Caja, Triaje, Laboratorio, Farmacia, Vacunación, SIS, DNI, historia clínica."
+                    )
                     segmentos, _ = self._whisper_model.transcribe(
                         audio_np,
                         language="es",
-                        beam_size=3,
+                        beam_size=4,
                         vad_filter=True,
                         condition_on_previous_text=False,
+                        initial_prompt=prompt_chilca,
                     )
                     texto = " ".join(seg.text.strip() for seg in segmentos).strip()
                     motor = f"faster-whisper-{settings.ASR_WHISPER_MODEL_SIZE}-int8"

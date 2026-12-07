@@ -1,0 +1,25 @@
+/* ==========================================================================
+   Rimay — Design Tokens (Propuesta Rediseño Navy + Contraste Kiosco)
+   ========================================================================== */
+
+:root {
+  --bg: #e9eff5;
+  --card: #ffffff;
+  --ink: #0c2238;
+  --ink2: #476078;
+  --line: #d3dde8;
+  --navy: #0a3d6b;
+  --blue: #1366b3;
+  --blue-d: #0d4f8e;
+  --red: #a32a22;
+  --amber: #fff4d6;
+  --amber-border: #e3a600;
+  --amber-ink: #7a4a00;
+  --chip: #dcecfb;
+  --sh: 0 1px 2px rgba(12, 34, 56, 0.08), 0 8px 24px rgba(12, 34, 56, 0.08);
+  --scale: 1;
+}
+
+html.big {
+  --scale: 1.15;
+}

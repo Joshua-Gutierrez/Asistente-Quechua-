@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     MAX_AUDIO_UPLOAD_MB: int = 10
     FFMPEG_BINARY: str = ""
 
+    # Motor Conversacional Híbrido con Gemini API (fallback automático a TF-IDF local si no hay red)
+    GEMINI_API_KEY: str = ""
+    GEMINI_ENABLED: bool = True
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_TIMEOUT_SECONDS: float = 10.0
+
     model_config = SettingsConfigDict(
         env_file=str(ENV_FILE_PATH),
         env_file_encoding="utf-8",

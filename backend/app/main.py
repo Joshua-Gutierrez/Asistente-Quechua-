@@ -3,7 +3,7 @@ from datetime import datetime
 
 from fastapi import Depends, FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -15,6 +15,7 @@ from app.db.database import SessionLocal, get_db
 from app.db.models import ConocimientoFaq
 from app.services.asr_service import asr_manager, obtener_consumo_ram_mb
 from app.services.audio_utils import resolver_ejecutable_ffmpeg
+from app.services.gemini_service import gemini_manager
 from app.services.nlu_service import nlu_engine
 from app.services.tts_service import tts_manager
 
@@ -95,6 +96,22 @@ def servir_interfaz_kiosco():
     )
 
 
+@app.get("/sw.js", include_in_schema=False)
+def limpiar_service_worker_antiguo():
+    """Desregistra cualquier Service Worker residual de otros proyectos en 127.0.0.1:8000."""
+    script = (
+        "self.addEventListener('install', () => self.skipWaiting());\n"
+        "self.addEventListener('activate', () => {\n"
+        "  self.registration.unregister();\n"
+        "});\n"
+    )
+    return Response(
+        content=script,
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @app.get(
     "/health",
     tags=["Sistema"],
@@ -123,6 +140,8 @@ def health_check(db: Session = Depends(get_db)):
                 "cargado": nlu_engine.esta_cargado,
                 "algoritmo": "TfidfVectorizer(analyzer='char_wb', ngram_range=(3, 5)) + cosine_similarity",
                 "faqs_indexadas": nlu_engine.total_faqs,
+                "gemini_hibrido_activo": gemini_manager.esta_disponible,
+                "gemini_modelo": settings.GEMINI_MODEL if gemini_manager.esta_disponible else None,
             },
             "audio_voz": {
                 "ffmpeg_listo": resolver_ejecutable_ffmpeg() is not None,
