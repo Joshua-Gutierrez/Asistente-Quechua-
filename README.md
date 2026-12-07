@@ -41,17 +41,26 @@ Rimay/
 ├── data/
 │   ├── audios_faq/                  # Audios institucionales .wav pregrabados
 │   └── tupa_diresa_junin.txt        # Catálogo completo TUPA (55 procedimientos DIRESA Junín)
-├── frontend/                        # Arquitectura Modular ES Nativa (sin npm/bundler, 100 % offline)
+├── frontend/                        # Arquitectura Modular por Features ES Nativa (sin npm/bundler, 100 % offline)
 │   ├── index.html                   # Shell accesible (cabecera, vistas lineales, salidas seguras)
+│   ├── assets/                      # Imágenes reales de documentos (CRED.png, dni_rimay.jpg, recibio_luz.png)
 │   ├── styles/
 │   │   ├── tokens.css               # Variables WCAG AAA (>= 7:1) y escalado accesible
 │   │   ├── layout.css               # Estructura 100dvh sin recortes ni desbordamiento
 │   │   └── components.css           # Botones táctiles 64-80px, tarjetas <ol>, caja TUPA
 │   └── src/
-│       ├── main.js                  # Orquestador de vistas y eventos del kiosco
+│       ├── main.js                  # Orquestador liviano de vistas y eventos del kiosco
 │       ├── core/                    # state.js, api.js, kioskLock.js
-│       ├── data/                    # i18n.js (es/qvw) y faqsSteps.js (pasos curados)
-│       └── modules/                 # audioPlayer.js, voiceRecorder.js, stepRenderer.js
+│       ├── data/                    # i18n.js (es/qvw), faqsSteps.js, documentVisuals.js
+│       ├── shared/                  # icons.js, modal.js, audioPlayer.js, stepRenderer.js
+│       └── features/                # Módulos separados por funcionalidad
+│           ├── bienvenida/          # bienvenidaView.js
+│           ├── menu/                # menuView.js
+│           ├── consentimiento/      # consentimientoView.js
+│           ├── temas/               # temasView.js
+│           ├── voz/                 # vozView.js, voiceRecorder.js
+│           ├── respuesta/           # respuestaView.js
+│           └── encuesta/            # encuestaView.js (encuesta + despedida)
 ├── scripts/
 │   └── iniciar_kiosco_pantalla_completa.ps1  # Lanzador MS Edge --kiosk bloqueado en Windows 10/11
 ├── docker-compose.yml               # Solo MySQL 8.0 con volumen persistente y mem_limit: 512m

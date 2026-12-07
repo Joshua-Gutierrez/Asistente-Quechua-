@@ -8,52 +8,19 @@ export const DOCUMENT_VISUALS = {
     id: "dni",
     etiquetaEs: "DNI físico vigente",
     etiquetaQvw: "DNI qillqa",
-    svg: `
-      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
-        <rect x="4" y="4" width="172" height="108" rx="12" fill="#E0F2FE" stroke="#0369A1" stroke-width="3"/>
-        <rect x="4" y="4" width="172" height="24" rx="10" fill="#0369A1"/>
-        <text x="16" y="21" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">PERÚ · DNI</text>
-        <rect x="16" y="38" width="44" height="54" rx="6" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
-        <circle cx="38" cy="56" r="10" fill="#0369A1"/>
-        <path d="M22 86c0-9 7-14 16-14s16 5 16 14" fill="#0369A1"/>
-        <rect x="72" y="42" width="86" height="10" rx="4" fill="#0369A1" opacity="0.8"/>
-        <rect x="72" y="60" width="68" height="8" rx="4" fill="#0284C7" opacity="0.55"/>
-        <rect x="72" y="76" width="52" height="8" rx="4" fill="#0284C7" opacity="0.55"/>
-      </svg>
-    `,
+    svg: `<img src="/kiosco-static/assets/dni_rimay.jpg" alt="DNI físico vigente" class="doc-visual-img" />`,
   },
   recibo: {
     id: "recibo",
     etiquetaEs: "Recibo de agua o luz",
     etiquetaQvw: "Yaku icha luz recibo",
-    svg: `
-      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
-        <rect x="26" y="6" width="128" height="104" rx="10" fill="#FFFFFF" stroke="#0F6B4A" stroke-width="3"/>
-        <rect x="26" y="6" width="128" height="24" rx="8" fill="#0F6B4A"/>
-        <text x="42" y="22" fill="#FFFFFF" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">RECIBO AGUA / LUZ</text>
-        <path d="M54 44c-6 9-10 14-10 19a10 10 0 0 0 20 0c0-5-4-10-10-19z" fill="#0284C7"/>
-        <path d="M84 42l-9 16h8l-3 14 12-18h-8l4-12z" fill="#D97706"/>
-        <rect x="42" y="82" width="96" height="8" rx="4" fill="#64748B" opacity="0.45"/>
-        <rect x="42" y="95" width="70" height="6" rx="3" fill="#64748B" opacity="0.35"/>
-      </svg>
-    `,
+    svg: `<img src="/kiosco-static/assets/recibio_luz.png" alt="Recibo de agua o luz" class="doc-visual-img" />`,
   },
   cred: {
     id: "cred",
     etiquetaEs: "Carné CRED y vacunas",
     etiquetaQvw: "CRED / vacuna carnet",
-    svg: `
-      <svg viewBox="0 0 180 116" width="160" height="104" aria-hidden="true">
-        <rect x="14" y="8" width="152" height="100" rx="12" fill="#ECFDF5" stroke="#047857" stroke-width="3"/>
-        <rect x="14" y="8" width="152" height="26" rx="10" fill="#047857"/>
-        <text x="90" y="25" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800" font-family="Segoe UI, sans-serif">CARNÉ CRED / VACUNAS</text>
-        <circle cx="44" cy="64" r="16" fill="#A7F3D0" stroke="#059669" stroke-width="2"/>
-        <path d="M44 54v20M34 64h20" stroke="#047857" stroke-width="4" stroke-linecap="round"/>
-        <rect x="72" y="48" width="76" height="9" rx="4" fill="#065F46" opacity="0.75"/>
-        <rect x="72" y="64" width="60" height="8" rx="4" fill="#059669" opacity="0.5"/>
-        <rect x="72" y="79" width="66" height="8" rx="4" fill="#059669" opacity="0.5"/>
-      </svg>
-    `,
+    svg: `<img src="/kiosco-static/assets/CRED.png" alt="Carné CRED y vacunas" class="doc-visual-img" />`,
   },
   referencia: {
     id: "referencia",

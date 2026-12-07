@@ -268,8 +268,12 @@
   border-radius: 999px;
 }
 
-.doc-visual-svg svg {
-  width: min(100%, 155px);
+.doc-visual-svg svg,
+.doc-visual-svg img.doc-visual-img {
+  width: min(100%, 190px);
+  max-height: 130px;
+  object-fit: contain;
+  border-radius: 10px;
   height: auto;
   display: block;
 }
